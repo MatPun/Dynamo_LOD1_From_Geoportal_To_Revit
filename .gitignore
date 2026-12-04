@@ -1,0 +1,27 @@
+# Domyślnie ignorujemy wszystko w tym folderze...
+*
+
+# ...poza plikami, które mają trafić do repozytorium:
+!.gitignore
+!README.md
+!BudynkiOtoczeniaNaPodstawieLoD1.dyn
+
+# Zrzuty ekranu do README – wyłącznie w podfolderze img/
+!img/
+!img/*.png
+!img/*.jpg
+
+# Zawsze ignorowane, nawet gdyby trafiły na listę wyjątków:
+# dane GUGiK (duże pliki, dostępne publicznie na Geoportalu) i pliki pomocnicze QGIS/GDAL
+*.gml
+*.gfs
+*.zip
+# pliki Affinity (Photo, Publisher, Designer, nowy format .af)
+*.afphoto
+*.afpub
+*.afdesign
+*.af
+# modele Revit (mogą zawierać dane projektów)
+*.rvt
+*.rfa
+*.0*.rvt

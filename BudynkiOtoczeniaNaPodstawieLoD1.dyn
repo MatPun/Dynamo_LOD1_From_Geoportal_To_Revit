@@ -1,0 +1,3711 @@
+{
+  "Uuid": "5347fe3b-3d3a-41f8-a697-70b79ccd01c9",
+  "IsCustomNode": false,
+  "Description": "",
+  "Name": "BudynkiOtoczeniaNaPodstawieLoD1",
+  "ElementResolver": {
+    "ResolutionMap": {
+      "Point.X": {
+        "Key": "Autodesk.DesignScript.Geometry.Point",
+        "Value": "ProtoGeometry.dll"
+      },
+      "Point.Y": {
+        "Key": "Autodesk.DesignScript.Geometry.Point",
+        "Value": "ProtoGeometry.dll"
+      },
+      "Point.Z": {
+        "Key": "Autodesk.DesignScript.Geometry.Point",
+        "Value": "ProtoGeometry.dll"
+      },
+      "Point": {
+        "Key": "Autodesk.DesignScript.Geometry.Point",
+        "Value": "ProtoGeometry.dll"
+      }
+    }
+  },
+  "Inputs": [
+    {
+      "Id": "cd52652fbd75414aaa0ace8b3c533739",
+      "Name": "Zasięg Od Działki [m]",
+      "Type": "number",
+      "Type2": "number",
+      "Value": "400",
+      "MaximumValue": 3000.0,
+      "MinimumValue": 100.0,
+      "StepValue": 10.0,
+      "NumberType": "Integer",
+      "Description": "Produces integer values"
+    },
+    {
+      "Id": "d0beb63b7b6c487cbd4ce6ed105b09de",
+      "Name": "Poziom Parteru Budynku",
+      "Type": "number",
+      "Type2": "number",
+      "Value": "114.9",
+      "NumberType": "Double",
+      "Description": "Creates a number."
+    },
+    {
+      "Id": "957bb8f9e9a4460eb2b7caaf6512f9ce",
+      "Name": "Wall Types",
+      "Type": "selection",
+      "Type2": "dropdownSelection",
+      "Value": "Generic - 200mm",
+      "Description": "All wall types available in the document.",
+      "SelectedIndex": 14
+    },
+    {
+      "Id": "8e484b990de3474baee0ac8b03c62161",
+      "Name": "Układ PL-2000 [EPSG] (0 = auto)",
+      "Type": "number",
+      "Type2": "number",
+      "Value": "0",
+      "NumberType": "Double",
+      "Description": "Creates a number."
+    }
+  ],
+  "Outputs": [],
+  "Nodes": [
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.CodeBlockNodeModel, DynamoCore",
+      "Id": "6d6deda905ed4a3d860ec84261959c1c",
+      "NodeType": "CodeBlockNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "391a03bf9efb4f6a99c5be3694686f0f",
+          "Name": "string",
+          "Description": "\"\n-----------------------------\nAuthor: MP\nLast Modified Date: 20261204\n\n-----------------------------\nSoftware:\n\nRevit 2026.4\nDynamo Core 3.6.1.9895\nDynamo Revit 3.6.1.2665\n\n\"",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Allows for DesignScript code to be authored directly",
+      "Code": "\"\n-----------------------------\nAuthor: MP\nLast Modified Date: 20261204\n\n-----------------------------\nSoftware:\n\nRevit 2026.4\nDynamo Core 3.6.1.9895\nDynamo Revit 3.6.1.2665\n\n\";"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Watch, CoreNodeModels",
+      "WatchWidth": 200.0,
+      "WatchHeight": 200.0,
+      "Id": "659fbdbdc3484ccd8578eda7cf36fdd7",
+      "NodeType": "ExtensionNode",
+      "Inputs": [
+        {
+          "Id": "f78c0ce26bfc41f6a189f86eb08c4db1",
+          "Name": "",
+          "Description": "Node to show output from",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "f39bc789c9c5476e8f45fa81a8919da2",
+          "Name": "",
+          "Description": "Node output",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Visualizes a node's output"
+    },
+    {
+      "ConcreteType": "PythonNodeModels.PythonNode, PythonNodeModels",
+      "Code": "import os\r\nimport xml.etree.ElementTree as ET\r\n\r\n\r\n# =========================================================\r\n# INPUT\r\n# IN[0] = ścieżka do pliku GML jako tekst\r\n# =========================================================\r\n\r\ngml_path = str(IN[0])\r\n\r\n\r\n# =========================================================\r\n# NAMESPACES\r\n# =========================================================\r\n\r\nNS = {\r\n    \"gml\": \"http://www.opengis.net/gml\",\r\n    \"bldg\": \"http://www.opengis.net/citygml/building/2.0\"\r\n}\r\n\r\nGML_ID = \"{http://www.opengis.net/gml}id\"\r\n\r\n\r\n# =========================================================\r\n# FUNKCJA: odczyt posList\r\n# =========================================================\r\n\r\ndef parse_poslist(text):\r\n\r\n    values = [float(x) for x in text.split()]\r\n\r\n    if len(values) % 3 != 0:\r\n        raise ValueError(\r\n            \"Liczba współrzędnych nie jest podzielna przez 3.\"\r\n        )\r\n\r\n    points = []\r\n\r\n    for i in range(0, len(values), 3):\r\n\r\n        x = values[i]\r\n        y = values[i + 1]\r\n        z = values[i + 2]\r\n\r\n        points.append((x, y, z))\r\n\r\n    return points\r\n\r\n\r\n# =========================================================\r\n# FUNKCJA: parsowanie jednego Building\r\n# =========================================================\r\n\r\ndef parse_building(building):\r\n\r\n    building_id = building.get(GML_ID)\r\n\r\n    # Znajdź lod1Solid\r\n    solid = building.find(\r\n        \"./bldg:lod1Solid/gml:Solid\",\r\n        NS\r\n    )\r\n\r\n    if solid is None:\r\n        return None\r\n\r\n    # Wszystkie polygony należące do bryły\r\n    polygons = solid.findall(\r\n        \".//gml:Polygon\",\r\n        NS\r\n    )\r\n\r\n    if not polygons:\r\n        return None\r\n\r\n    polygon_data = []\r\n\r\n    for polygon in polygons:\r\n\r\n        poslist = polygon.find(\r\n            \"./gml:exterior/gml:LinearRing/gml:posList\",\r\n            NS\r\n        )\r\n\r\n        if poslist is None or not poslist.text:\r\n            continue\r\n\r\n        points = parse_poslist(poslist.text)\r\n\r\n        if not points:\r\n            continue\r\n\r\n        avg_z = sum(p[2] for p in points) / len(points)\r\n\r\n        polygon_data.append({\r\n            \"points\": points,\r\n            \"avg_z\": avg_z\r\n        })\r\n\r\n    if not polygon_data:\r\n        return None\r\n\r\n    # -----------------------------------------------------\r\n    # Najniższy polygon = podstawa budynku\r\n    # -----------------------------------------------------\r\n\r\n    ground_polygon = min(\r\n        polygon_data,\r\n        key=lambda p: p[\"avg_z\"]\r\n    )\r\n\r\n    ground_points = ground_polygon[\"points\"]\r\n\r\n    # -----------------------------------------------------\r\n    # Z podstawy\r\n    # -----------------------------------------------------\r\n\r\n    base_z = min(\r\n        p[2] for p in ground_points\r\n    )\r\n\r\n    # -----------------------------------------------------\r\n    # Z najwyższego punktu bryły\r\n    # -----------------------------------------------------\r\n\r\n    top_z = max(\r\n        p[2]\r\n        for polygon in polygon_data\r\n        for p in polygon[\"points\"]\r\n    )\r\n\r\n    height = top_z - base_z\r\n\r\n    # -----------------------------------------------------\r\n    # Obrys XY\r\n    # -----------------------------------------------------\r\n\r\n    outline = [\r\n        (p[0], p[1])\r\n        for p in ground_points\r\n    ]\r\n\r\n    # Usuń powtórzony punkt zamykający polygon\r\n    if len(outline) > 1 and outline[0] == outline[-1]:\r\n        outline.pop()\r\n\r\n    return {\r\n        \"id\": building_id,\r\n        \"outline\": outline,\r\n        \"base_z\": base_z,\r\n        \"height\": height\r\n    }\r\n\r\n\r\n# =========================================================\r\n# ODCZYT PLIKU\r\n# =========================================================\r\n\r\nif not os.path.isfile(gml_path):\r\n\r\n    OUT = [\r\n        [],\r\n        [\"Nie znaleziono pliku: \" + gml_path]\r\n    ]\r\n\r\nelse:\r\n\r\n    try:\r\n\r\n        tree = ET.parse(gml_path)\r\n        root = tree.getroot()\r\n\r\n        buildings_xml = root.findall(\r\n            \".//bldg:Building\",\r\n            NS\r\n        )\r\n\r\n        buildings = []\r\n        errors = []\r\n\r\n        # =================================================\r\n        # PARSOWANIE\r\n        # =================================================\r\n\r\n        for index, building_xml in enumerate(buildings_xml):\r\n\r\n            try:\r\n\r\n                building = parse_building(building_xml)\r\n\r\n                if building is None:\r\n                    errors.append(\r\n                        \"Pominięto budynek nr {}\".format(index)\r\n                    )\r\n                    continue\r\n\r\n                buildings.append(building)\r\n\r\n            except Exception as e:\r\n\r\n                errors.append(\r\n                    \"Budynek {}: {}\".format(\r\n                        index,\r\n                        str(e)\r\n                    )\r\n                )\r\n\r\n        # =================================================\r\n        # WYNIK\r\n        # =================================================\r\n\r\n        OUT = [\r\n            buildings,\r\n            errors\r\n        ]\r\n\r\n    except Exception as e:\r\n\r\n        OUT = [\r\n            [],\r\n            [\"Błąd podczas odczytu GML: \" + str(e)]\r\n        ]",
+      "Engine": "CPython3",
+      "VariableInputPorts": true,
+      "Id": "157c163c6e1d46aa8ea3856e39f6607c",
+      "NodeType": "PythonScriptNode",
+      "Inputs": [
+        {
+          "Id": "bb15ca1276844a329badf3503b81576e",
+          "Name": "IN[0]",
+          "Description": "Input #0",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "28157ba518434584912e93c1e98aebf1",
+          "Name": "OUT",
+          "Description": "Result of the python script",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Runs an embedded Python script."
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "dd45abe9ebee420a95c2a79ca14c3487",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "68ba88f1e7df4f10b66215098077ccae",
+          "Name": "list",
+          "Description": "List to fetch an item from.\n\nvar[]..[]",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "6381fb1d64754f87a2c420059807d1ab",
+          "Name": "index",
+          "Description": "Index of the item to be fetched.\n\nint",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "01cb75d4ba374a53bd67b7422042ff2c",
+          "Name": "item",
+          "Description": "Item in the list at the given index.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "DSCore.List.GetItemAtIndex@var[]..[],int",
+      "Replication": "Auto",
+      "Description": "Returns an item from the given list that's located at the specified index.\n\nList.GetItemAtIndex (list: var[]..[], index: int): var[]..[]"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.CodeBlockNodeModel, DynamoCore",
+      "Id": "68bf441973044c13b07b7f8edd01c436",
+      "NodeType": "CodeBlockNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "b3277be197b047ecb38729b4494150be",
+          "Name": "integer",
+          "Description": "0",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "c7d5f66ad89e4930885248fcdef1eeea",
+          "Name": "integer",
+          "Description": "1",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Allows for DesignScript code to be authored directly",
+      "Code": "0;\n1;"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "e75666f772ef4f1ab9ae44c000117f82",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "07fda3533f0a4c0791ebbb2648c9c928",
+          "Name": "list",
+          "Description": "List to fetch an item from.\n\nvar[]..[]",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "63b6c85999484111b6dcf54281715c1b",
+          "Name": "index",
+          "Description": "Index of the item to be fetched.\n\nint",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "65c9a2c764a84d7a9e07f5a1e89fd6e9",
+          "Name": "item",
+          "Description": "Item in the list at the given index.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "DSCore.List.GetItemAtIndex@var[]..[],int",
+      "Replication": "Auto",
+      "Description": "Returns an item from the given list that's located at the specified index.\n\nList.GetItemAtIndex (list: var[]..[], index: int): var[]..[]"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Watch, CoreNodeModels",
+      "WatchWidth": 94.66666666666667,
+      "WatchHeight": 40.0,
+      "Id": "efa814a6603a449c8eded66b7b8adbf7",
+      "NodeType": "ExtensionNode",
+      "Inputs": [
+        {
+          "Id": "63abb68f69534fc8933d3f4f8d6b6daa",
+          "Name": "",
+          "Description": "Node to show output from",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "4d0a52d64dab442bab1f3933939102e1",
+          "Name": "",
+          "Description": "Node output",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Visualizes a node's output"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.CodeBlockNodeModel, DynamoCore",
+      "Id": "8066c035ef7c44d6bb151bb767af5383",
+      "NodeType": "CodeBlockNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "fdfc88cda7154cbf8c7968caad2466b6",
+          "Name": "string",
+          "Description": "\"outline\"",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "862469035e9c4124b9125508ef7e1307",
+          "Name": "integer",
+          "Description": "73",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Allows for DesignScript code to be authored directly",
+      "Code": "\"outline\";\n73;"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.CodeBlockNodeModel, DynamoCore",
+      "Id": "e98bcd0c18ad4b86988aa59690a2b991",
+      "NodeType": "CodeBlockNode",
+      "Inputs": [
+        {
+          "Id": "fa7d43eb440a403b9c290702db9856f4",
+          "Name": "x",
+          "Description": "x",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "8e12e94ab427455b8be0bcf9cf90f034",
+          "Name": "y",
+          "Description": "y",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "eef6ac503b874f3ca173b8a86a5201bd",
+          "Name": "list",
+          "Description": "[x, y]",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Allows for DesignScript code to be authored directly",
+      "Code": "[x,y];"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Input.DoubleInput, CoreNodeModels",
+      "NumberType": "Double",
+      "Id": "0d26965004394aa69f9d038ce995209e",
+      "NodeType": "NumberInputNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "e781438f4d304ec1b898978239d19705",
+          "Name": "",
+          "Description": "Double",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Creates a number.",
+      "InputValue": 1.0
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Input.IntegerSlider, CoreNodeModels",
+      "NumberType": "Integer",
+      "MaximumValue": 3000,
+      "MinimumValue": 100,
+      "StepValue": 10,
+      "Id": "cd52652fbd75414aaa0ace8b3c533739",
+      "NodeType": "NumberInputNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "78113dd2d9b04afbb846eb5e28ca0618",
+          "Name": "",
+          "Description": "Int64",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Produces integer values",
+      "InputValue": 400
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.CodeBlockNodeModel, DynamoCore",
+      "Id": "8431fecbc9f947309f800663c4f435c4",
+      "NodeType": "CodeBlockNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "d147dc4fcef246ceab7c3709ed09453c",
+          "Name": "integer",
+          "Description": "0",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Allows for DesignScript code to be authored directly",
+      "Code": "0;"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Input.DoubleInput, CoreNodeModels",
+      "NumberType": "Double",
+      "Id": "d0beb63b7b6c487cbd4ce6ed105b09de",
+      "NodeType": "NumberInputNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "4fb5c177c1ea4eddbff37b71597b8963",
+          "Name": "",
+          "Description": "Double",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Creates a number.",
+      "InputValue": 114.9
+    },
+    {
+      "ConcreteType": "PythonNodeModels.PythonNode, PythonNodeModels",
+      "Code": "buildings = IN[0]\r\nmodel_height = IN[1]\r\n\r\nfor building in buildings:\r\n    building[\"base_z\"]=building[\"base_z\"]-model_height\r\n\r\nOUT = buildings",
+      "Engine": "CPython3",
+      "VariableInputPorts": true,
+      "Id": "45d342cf2e594436bf4b0153526fa7a1",
+      "NodeType": "PythonScriptNode",
+      "Inputs": [
+        {
+          "Id": "b520776810034dd29197e91bf7d92a89",
+          "Name": "IN[0]",
+          "Description": "Input #0",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "a64771be23a945cdb1873db4066011b9",
+          "Name": "IN[1]",
+          "Description": "Input #1",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "a57844c784f5437b9dc58e79530cb365",
+          "Name": "OUT",
+          "Description": "Result of the python script",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Runs an embedded Python script."
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "9c22589136644cf5aea9a305b3bec8cd",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "9626f775aa6b4e1b964d2d418805abeb",
+          "Name": "curve",
+          "Description": "Curve",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "b9d8cfafefc9469ea20edaf3776969ab",
+          "Name": "height",
+          "Description": "double",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "0fb25d023c2b464e88c29ed82e2629f6",
+          "Name": "level",
+          "Description": "Level",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "6146ecaa987747a49f84ee68bcc165a3",
+          "Name": "wallType",
+          "Description": "WallType",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "6f92a976b04a487ebc57dce9e6b8d9ef",
+          "Name": "Wall",
+          "Description": "Wall",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "Revit.Elements.Wall.ByCurveAndHeight@Autodesk.DesignScript.Geometry.Curve,double,Revit.Elements.Level,Revit.Elements.WallType",
+      "Replication": "Auto",
+      "Description": "Create a Revit Wall from a guiding Curve, height, Level, and WallType\n\nWall.ByCurveAndHeight (curve: Curve, height: double, level: Level, wallType: WallType): Wall"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.CodeBlockNodeModel, DynamoCore",
+      "Id": "ed46d2c6665c4385a57dee6af559543b",
+      "NodeType": "CodeBlockNode",
+      "Inputs": [
+        {
+          "Id": "3a949d8b2fb5455785988363f23e175b",
+          "Name": "H",
+          "Description": "H",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "f84e72fafb7e46d499ff39eaba3756f1",
+          "Name": "elev",
+          "Description": "elev",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "1b451dd9892e4636b2f518413f746297",
+          "Name": "function",
+          "Description": "H + elev",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Allows for DesignScript code to be authored directly",
+      "Code": "H+elev;"
+    },
+    {
+      "ConcreteType": "DSRevitNodesUI.Levels, DSRevitNodesUI",
+      "SelectedIndex": 0,
+      "SelectedString": "P00",
+      "Id": "dbe4cc3dfd6c421ababfeaf96f28030a",
+      "NodeType": "ExtensionNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "a057af40ded8413da3a4269732874fa1",
+          "Name": "Levels",
+          "Description": "The selected Levels",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Select a level in the active document"
+    },
+    {
+      "ConcreteType": "DSRevitNodesUI.WallTypes, DSRevitNodesUI",
+      "SelectedIndex": 14,
+      "SelectedString": "Generic - 200mm",
+      "Id": "957bb8f9e9a4460eb2b7caaf6512f9ce",
+      "NodeType": "ExtensionNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "7d7626a5be984215ab89f33b484d3fa9",
+          "Name": "Wall Type",
+          "Description": "The selected Wall Type",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "All wall types available in the document."
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "720cd34531384c3983e5334acaf00761",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "4c7fe484b9fd4c969c9a4fb41d7ee037",
+          "Name": "polyCurve",
+          "Description": "Autodesk.DesignScript.Geometry.PolyCurve",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "c302d2bfba3642e88cfc7dfe109ed858",
+          "Name": "Curve[]",
+          "Description": "Curve[]",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "Autodesk.DesignScript.Geometry.PolyCurve.Curves",
+      "Replication": "Auto",
+      "Description": "Returns curves of the polycurve\n\nPolyCurve.Curves ( ): Curve[]"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "f1ac1d6ac7b14fdfb22fff9799c0c40c",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "2074f4536c334f58a4b5cd8ee52bf272",
+          "Name": "outline",
+          "Description": "PolyCurve",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "380ce666c98741bba55779bd986c82a8",
+          "Name": "floorType",
+          "Description": "FloorType",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "2d6940d3bcfe4fa6a4dc0f04be89034f",
+          "Name": "level",
+          "Description": "Level",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "fcc1040c94724d67b06f1ec5c2dbed1a",
+          "Name": "Floor",
+          "Description": "The floor",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "Revit.Elements.Floor.ByOutlineTypeAndLevel@Autodesk.DesignScript.Geometry.PolyCurve,Revit.Elements.FloorType,Revit.Elements.Level",
+      "Replication": "Auto",
+      "Description": "Create a Revit Floor given its curve outline and Level\n\nFloor.ByOutlineTypeAndLevel (outline: PolyCurve, floorType: FloorType, level: Level): Floor"
+    },
+    {
+      "ConcreteType": "DSRevitNodesUI.FloorTypes, DSRevitNodesUI",
+      "SelectedIndex": 5,
+      "SelectedString": "Generic 150mm",
+      "Id": "b8144d0e88b441c4b8381f4bc1de1cc0",
+      "NodeType": "ExtensionNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "300a946e4385458fadd28d47866e357c",
+          "Name": "Floor Type",
+          "Description": "The selected Floor Type",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "All floor types available in the document."
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.CodeBlockNodeModel, DynamoCore",
+      "Id": "3d97c507f52344d6acd7bf32b6c77ef3",
+      "NodeType": "CodeBlockNode",
+      "Inputs": [
+        {
+          "Id": "e8aabce14f1748a99c3b0a408df1e1cf",
+          "Name": "x",
+          "Description": "x",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "fabef878dfd64c719afbafb6325b70c2",
+          "Name": "string",
+          "Description": "\"Height Offset From Level\"",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "dc76843c6f9d4cf2a263a5687037b2e1",
+          "Name": "function",
+          "Description": "x - 0.3",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Allows for DesignScript code to be authored directly",
+      "Code": "\"Height Offset From Level\";\nx-0.3;"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "04827698e2f84beba1de2ca89d1fd311",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "9dd8b6a6ee8245d1b42680c35ef6ad26",
+          "Name": "element",
+          "Description": "Revit.Elements.Element",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "062511eb3f9f4451a5c5de7daa0563c9",
+          "Name": "parameterName",
+          "Description": "The name of the parameter to set.\n\nstring",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "0bdc537ee3e04fafb8bd1b5ecfcaeb8b",
+          "Name": "value",
+          "Description": "The value.\n\nvar",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "53f77dfa253b4b1f9e78cc8da7f3fd4e",
+          "Name": "Element",
+          "Description": "Element",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "Revit.Elements.Element.SetParameterByName@string,var",
+      "Replication": "Auto",
+      "Description": "Set one of the element's parameters.\n\nElement.SetParameterByName (parameterName: string, value: var): Element"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "d7f76d139b1b448bb011f1fff1da4118",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "64cf75db4c3c419180688f09d59a57c7",
+          "Name": "list",
+          "Description": "List to take from.\n\nvar[]..[]",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "e63599b0e27a4f6fae1955a9bd2ac8e5",
+          "Name": "amount",
+          "Description": "Amount of items to take. If negative, items are taken from the end of the list.\n\nint",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "87ed10b533b44626b42066c43af4f560",
+          "Name": "list",
+          "Description": "List of extracted items.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "DSCore.List.TakeItems@var[]..[],int",
+      "Replication": "Auto",
+      "Description": "Fetches an amount of items from the start of the list.\n\nList.TakeItems (list: var[]..[], amount: int): var[]..[]"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Watch, CoreNodeModels",
+      "WatchWidth": 200.0,
+      "WatchHeight": 200.0,
+      "Id": "630cb0b42f8a4378bb2148686eb698d3",
+      "NodeType": "ExtensionNode",
+      "Inputs": [
+        {
+          "Id": "bce54852764a4d03ad8f23ecf1857518",
+          "Name": "",
+          "Description": "Node to show output from",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "0fb33df4afba4ac99c0ffb10e9de8068",
+          "Name": "",
+          "Description": "Node output",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Visualizes a node's output"
+    },
+    {
+      "ConcreteType": "PythonNodeModels.PythonNode, PythonNodeModels",
+      "Code": "from math import sqrt\r\n\r\n\r\n# -----------------------------------\r\n# Dane wejściowe\r\n# -----------------------------------\r\n\r\nbuildings = IN[0]\r\nbase_point = IN[1]\r\nmax_distance = float(IN[2])\r\n\r\nbase_x = float(base_point[0])\r\nbase_y = float(base_point[1])\r\n\r\n\r\n# -----------------------------------\r\n# Filtrowanie budynków\r\n# -----------------------------------\r\n\r\nresults = []\r\n\r\nfor building in buildings:\r\n\r\n    outline = building[\"outline\"]\r\n\r\n    # Lokalizacja budynku = pierwszy punkt obrysu\r\n    first_point = outline[0]\r\n\r\n    x = float(first_point[0])\r\n    y = float(first_point[1])\r\n\r\n    # Odległość od punktu bazowego\r\n    dx = x - base_x\r\n    dy = y - base_y\r\n\r\n    distance = sqrt(dx * dx + dy * dy)\r\n\r\n    # Dodaj tylko budynki w zadanym zakresie\r\n    if distance < max_distance:\r\n        results.append(building)\r\n\r\n\r\n# -----------------------------------\r\n# Wynik\r\n# -----------------------------------\r\n\r\nOUT = results",
+      "Engine": "CPython3",
+      "VariableInputPorts": true,
+      "Id": "06cad28877f24826ba1bae8aed0215f5",
+      "NodeType": "PythonScriptNode",
+      "Inputs": [
+        {
+          "Id": "8db73664ce064926bf6168026f54369f",
+          "Name": "IN[0]",
+          "Description": "Input #0",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "4cd2776510e548e981be962ca06e190e",
+          "Name": "IN[1]",
+          "Description": "Input #1",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "bb2d96198b6e45c6b85e3e027808cb79",
+          "Name": "IN[2]",
+          "Description": "Input #2",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "fd86fc98efc24c4389a129f2b5f72b57",
+          "Name": "OUT",
+          "Description": "Result of the python script",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Runs an embedded Python script."
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "8b3097b56464456cb2d916a04b644f5d",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "8dec5df108c948dd98304d03b7c5d05d",
+          "Name": "x",
+          "Description": "X coordinate\n\ndouble\nDefault value : 0",
+          "UsingDefaultValue": true,
+          "Level": 1,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "c8be5f9312d344f9b6ff699bbaf1e2b2",
+          "Name": "y",
+          "Description": "Y coordinate\n\ndouble\nDefault value : 0",
+          "UsingDefaultValue": true,
+          "Level": 1,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "e377e32d2d0e479fbe58b3387d8c5824",
+          "Name": "z",
+          "Description": "Z coordinate\n\ndouble\nDefault value : 0",
+          "UsingDefaultValue": true,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "8faa765ba61045c991e226fd45cbb73d",
+          "Name": "Point",
+          "Description": "Point created by coordinates",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "Autodesk.DesignScript.Geometry.Point.ByCoordinates@double,double,double",
+      "Replication": "Auto",
+      "Description": "Form a Point given 3 cartesian coordinates\n\nPoint.ByCoordinates (x: double = 0, y: double = 0, z: double = 0): Point"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.CodeBlockNodeModel, DynamoCore",
+      "Id": "eb4186fdc9eb4115bbd58393916f93ee",
+      "NodeType": "CodeBlockNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "b14d7bd78ce94d5fa1152dea007b34bd",
+          "Name": "string",
+          "Description": "\"base_z\"",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "a4575b98f22c4214b1316a316a76dd02",
+          "Name": "string",
+          "Description": "\"outline\"",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Allows for DesignScript code to be authored directly",
+      "Code": "\"base_z\";\n\"outline\";"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "c7a5863ea3244ab5b93b4a5e941de403",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "697f81290b794933bf1afb9ce0dda46c",
+          "Name": "dictionary",
+          "Description": "DesignScript.Builtin.Dictionary",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "ca8dd9e03dfb48a783f31877e6ef29f2",
+          "Name": "key",
+          "Description": "The key in the Dictionary to obtain value for\n\nstring",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "50e6cc876e5141c4a9a21cc94270b958",
+          "Name": "value",
+          "Description": "Value at the specified key or null if it is not set",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "DesignScript.Builtin.Dictionary.ValueAtKey@string",
+      "Replication": "Auto",
+      "Description": "Obtain the value at a specified key\n\nDictionary.ValueAtKey (key: string): var[]..[]"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.CodeBlockNodeModel, DynamoCore",
+      "Id": "5b3dbba04145495e92eaeb306419bdf0",
+      "NodeType": "CodeBlockNode",
+      "Inputs": [
+        {
+          "Id": "0e419a59b6e64825ba6d9aaf3ccb6a5f",
+          "Name": "pt",
+          "Description": "pt",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "c9ab2804dc574214a16ec42e2f7a6474",
+          "Name": "function",
+          "Description": "DesignScript.Builtin.Get.ValueAtIndex(pt, 0)",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "a0209c50d32b4583a16aaa383a97bf1d",
+          "Name": "function",
+          "Description": "DesignScript.Builtin.Get.ValueAtIndex(pt, 1)",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Allows for DesignScript code to be authored directly",
+      "Code": "pt[0];\npt[1];"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Watch, CoreNodeModels",
+      "WatchWidth": 334.6666666666667,
+      "WatchHeight": 40.0,
+      "Id": "37d25f6f66964167bcc4c76882ad1fbb",
+      "NodeType": "ExtensionNode",
+      "Inputs": [
+        {
+          "Id": "8f5251eab97a4f48ad7e54959a5bcce5",
+          "Name": "",
+          "Description": "Node to show output from",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "2d03b81a54d249f6bc54686da362d712",
+          "Name": "",
+          "Description": "Node output",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Visualizes a node's output"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Input.IntegerSlider, CoreNodeModels",
+      "NumberType": "Integer",
+      "MaximumValue": 15,
+      "MinimumValue": 0,
+      "StepValue": 1,
+      "Id": "42883f38f3f645cf9c6a9ed078d13c80",
+      "NodeType": "NumberInputNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "4877bb6940c04ab28ba0eb975ddf4319",
+          "Name": "",
+          "Description": "Int64",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Produces integer values",
+      "InputValue": 3
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "4fe786f8aeca4e83bcd1a9dba6cf9edb",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "e4a746df0d264f1ab888c834aca571f3",
+          "Name": "list",
+          "Description": "List to fetch an item from.\n\nvar[]..[]",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "05b912eddd0f4458a5af954b088f6e04",
+          "Name": "index",
+          "Description": "Index of the item to be fetched.\n\nint",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "31ef77093fca443ba656dbf80a6388bc",
+          "Name": "item",
+          "Description": "Item in the list at the given index.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "DSCore.List.GetItemAtIndex@var[]..[],int",
+      "Replication": "Auto",
+      "Description": "Returns an item from the given list that's located at the specified index.\n\nList.GetItemAtIndex (list: var[]..[], index: int): var[]..[]"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Watch, CoreNodeModels",
+      "WatchWidth": 200.0,
+      "WatchHeight": 200.0,
+      "Id": "3f93463480eb454db0503000c4a26b57",
+      "NodeType": "ExtensionNode",
+      "Inputs": [
+        {
+          "Id": "c3537fbe6b834d94a94a69e1e2be5efa",
+          "Name": "",
+          "Description": "Node to show output from",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "07c8ad145e6e438f82ddc5290eb43c0a",
+          "Name": "",
+          "Description": "Node output",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Visualizes a node's output"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.CodeBlockNodeModel, DynamoCore",
+      "Id": "eebc4c0ed8b04ddea9d973b443923768",
+      "NodeType": "CodeBlockNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "53417692a0b34d88bb50775971c3ffa3",
+          "Name": "string",
+          "Description": "\"height\"",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Allows for DesignScript code to be authored directly",
+      "Code": "\"height\";"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "dc20ccbd97534e219b644601427bfad1",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "bd97268bfa074eadb203fc791a4f4199",
+          "Name": "dictionary",
+          "Description": "DesignScript.Builtin.Dictionary",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "098206e2baa4435dae7badf709f70bda",
+          "Name": "key",
+          "Description": "The key in the Dictionary to obtain value for\n\nstring",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "a9f2574ce0c14840bec88b8d44c97333",
+          "Name": "value",
+          "Description": "Value at the specified key or null if it is not set",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "DesignScript.Builtin.Dictionary.ValueAtKey@string",
+      "Replication": "Auto",
+      "Description": "Obtain the value at a specified key\n\nDictionary.ValueAtKey (key: string): var[]..[]"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "03d4615bc5694d69a6d60c077e780385",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "a9761efb48504825954a5acbf5370d92",
+          "Name": "list",
+          "Description": "List to get the last item of\n\nvar[]..[]",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "34a0eefc091a434891b5780773ea9504",
+          "Name": "item",
+          "Description": "Last item in the list",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "DSCore.List.LastItem@var[]..[]",
+      "Replication": "Auto",
+      "Description": "Retrieves the last item in a list.\n\nList.LastItem (list: var[]..[]): var[]..[]"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Watch, CoreNodeModels",
+      "WatchWidth": 27.333333333333332,
+      "WatchHeight": 40.0,
+      "Id": "a0a684951f9045c29ff3032703b37387",
+      "NodeType": "ExtensionNode",
+      "Inputs": [
+        {
+          "Id": "a4b5768aa8eb410f9496e827d0b2e43d",
+          "Name": "",
+          "Description": "Node to show output from",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "b2d7068a0b77483d8e95dcaca8d471f5",
+          "Name": "",
+          "Description": "Node output",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Visualizes a node's output"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Input.BoolSelector, CoreNodeModels",
+      "Id": "f34da1214ea54ddd91316b4167a703cf",
+      "NodeType": "BooleanInputNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "619d73b5abc946fd95f160bf81607713",
+          "Name": "",
+          "Description": "Boolean",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Enables selection between True and False",
+      "InputValue": true
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "30793a0b78ed442fbde38d77a78fb7f3",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "9bf1573e69fa40fe82293c8a239ee019",
+          "Name": "dictionary",
+          "Description": "DesignScript.Builtin.Dictionary",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": true,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "79e547d6577a4b49a2f4a472e641bc7a",
+          "Name": "key",
+          "Description": "The key in the Dictionary to obtain value for\n\nstring",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "e0654732821742649ed29c44627ac84c",
+          "Name": "value",
+          "Description": "Value at the specified key or null if it is not set",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "DesignScript.Builtin.Dictionary.ValueAtKey@string",
+      "Replication": "Auto",
+      "Description": "Obtain the value at a specified key\n\nDictionary.ValueAtKey (key: string): var[]..[]"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "b04be53687ac4c219d7328b968b08f58",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "e1545850bc69464fb5ed02aa3fbee196",
+          "Name": "x",
+          "Description": "X coordinate\n\ndouble\nDefault value : 0",
+          "UsingDefaultValue": true,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "5954ef340c3a42b999c1ce1baddefff0",
+          "Name": "y",
+          "Description": "Y coordinate\n\ndouble\nDefault value : 0",
+          "UsingDefaultValue": true,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "2d89247426a040b998c93f5d01a7a051",
+          "Name": "Point",
+          "Description": "Point created by coordinates",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "Autodesk.DesignScript.Geometry.Point.ByCoordinates@double,double",
+      "Replication": "Auto",
+      "Description": "Form a Point in the XY plane given two 2 cartesian coordinates. The Z component is 0.\n\nPoint.ByCoordinates (x: double = 0, y: double = 0): Point"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "b79d17080e964d428c1a8593e66d0bfc",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "5216c7bdccff409a8a73fb7edb7167ae",
+          "Name": "list",
+          "Description": "List to get the last item of\n\nvar[]..[]",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": true,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "2f3ef24bcfa44f16beaa29f5ca230002",
+          "Name": "item",
+          "Description": "Last item in the list",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "DSCore.List.LastItem@var[]..[]",
+      "Replication": "Auto",
+      "Description": "Retrieves the last item in a list.\n\nList.LastItem (list: var[]..[]): var[]..[]"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "a8bb080271de44d4b89d2e69c8f029f3",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "05a6d3308c8443b7bccb252f3161ccd9",
+          "Name": "list",
+          "Description": "List to get the first item from.\n\nvar[]..[]",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": true,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "62a312b0c15d42af9dc3aef380c53545",
+          "Name": "item",
+          "Description": "First item in the list.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "DSCore.List.FirstItem@var[]..[]",
+      "Replication": "Auto",
+      "Description": "Returns the first item in a list.\n\nList.FirstItem (list: var[]..[]): var[]..[]"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.CodeBlockNodeModel, DynamoCore",
+      "Id": "5e3260445d2245a5b00f06a49c495321",
+      "NodeType": "CodeBlockNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "a44f841e5c4b4eb59471b914cc87b48a",
+          "Name": "string",
+          "Description": "\"outline\"",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Allows for DesignScript code to be authored directly",
+      "Code": "\"outline\";"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "8aaad580cd10464c9cf1852dc259f0e6",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "13f240548af047f2a9a818894ddf12b5",
+          "Name": "list",
+          "Description": "List to get the item count of.\n\nvar[]..[]",
+          "UsingDefaultValue": false,
+          "Level": 3,
+          "UseLevels": true,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "30bc31b69e4447d594729b96288c4461",
+          "Name": "int",
+          "Description": "List length.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "DSCore.List.Count@var[]..[]",
+      "Replication": "Auto",
+      "Description": "Returns the number of items stored in the given list.\n\nList.Count (list: var[]..[]): int"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "0da1792ad2524bc893a7c0f65f15c60f",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "aa9a0eeac7594aada391899e3be94381",
+          "Name": "list",
+          "Description": "List to chop into sublists\n\nvar[]..[]",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "578679a2d7b6485da00f2c54bd7aa098",
+          "Name": "lengths",
+          "Description": "Lengths of consecutive sublists to be created from the input list\n\nint[]",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "6d7ddda3d1234c72938049fffc3e1cc4",
+          "Name": "lists",
+          "Description": "Sublists created from the list",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "DSCore.List.Chop@var[]..[],int[]",
+      "Replication": "Auto",
+      "Description": "Chop a list into a set of consecutive sublists with the specified lengths. List division begins at the top of the list.\n\nList.Chop (list: var[]..[], lengths: int[]): var[]..[]"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "6a9c6ac58d9b4338bf1735e9931db72c",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "1ef8ef211e2445d393c1eccbafcfcea8",
+          "Name": "points",
+          "Description": "Points to make polycurve\n\nPoint[]",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "bb5c842629a5491faa19d6815abdf3d2",
+          "Name": "connectLastToFirst",
+          "Description": "True to connect last point to first point, false to leave open\n\nbool\nDefault value : false",
+          "UsingDefaultValue": true,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "54ef5f76afab41e6a2f7b41364c0229c",
+          "Name": "PolyCurve",
+          "Description": "Polycurve created by points",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "Autodesk.DesignScript.Geometry.PolyCurve.ByPoints@Autodesk.DesignScript.Geometry.Point[],bool",
+      "Replication": "Auto",
+      "Description": "Make PolyCurve by connecting points. Set the 'connectLastToFirst' input to true to close the PolyCurve.\n\nPolyCurve.ByPoints (points: Point[], connectLastToFirst: bool = false): PolyCurve"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Input.BoolSelector, CoreNodeModels",
+      "Id": "a568bbe9f2ba46ff8a266d2c0ac37a05",
+      "NodeType": "BooleanInputNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "4465dad9474c4c77a5ade78fb700d5aa",
+          "Name": "",
+          "Description": "Boolean",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Enables selection between True and False",
+      "InputValue": true
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "326b735b0b5a4462b0bfc030687229a0",
+      "NodeType": "FunctionNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "b66f4180e33847e6b37572d67ba2c3ac",
+          "Name": "double",
+          "Description": "Rotation in degrees",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "Revit.Elements.Coordinates.ProjectRotation",
+      "Replication": "Auto",
+      "Description": "Get Project Rotation\n\nCoordinates.ProjectRotation ( ): double"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Watch, CoreNodeModels",
+      "WatchWidth": 200.0,
+      "WatchHeight": 200.0,
+      "Id": "889f5fb9602744b3819cdda6282e6ab5",
+      "NodeType": "ExtensionNode",
+      "Inputs": [
+        {
+          "Id": "5a2b8c8146bf4251b5920f9e5c3aff1b",
+          "Name": "",
+          "Description": "Node to show output from",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "22a96f6780724d4eb0426a4476b625d3",
+          "Name": "",
+          "Description": "Node output",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Visualizes a node's output"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.CodeBlockNodeModel, DynamoCore",
+      "Id": "dd38d93406aa483bab166bdcff87ddda",
+      "NodeType": "CodeBlockNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "9984e9cf0de54a09903afca66ae93fb4",
+          "Name": "x1",
+          "Description": "x1 = 486402.85",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "65c617faa6d349d0b28142782eb409af",
+          "Name": "y1",
+          "Description": "y1 = 636776.54",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Allows for DesignScript code to be authored directly",
+      "Code": "x1 = 486402.85;\ny1 = 636776.54;"
+    },
+    {
+      "ConcreteType": "PythonNodeModels.PythonNode, PythonNodeModels",
+      "Code": "import math\r\n\r\n# ==================================================================\r\n#  Reprojekcja EPSG:2180 (PL-1992)  ->  PL-2000 (strefa 5/6/7/8, EPSG:2176-2179)\r\n#  Czysty Python (tylko modul math) - nie wymaga pyproj.\r\n#  Dziala, bo oba uklady to TE SAME dane odniesienia (GRS80/ETRS89),\r\n#  wiec konwersja = odwzorowanie ODWROTNE 2180 -> (phi,lam) -> WPROST PL-2000.\r\n#  Brak transformacji Helmerta i plikow gridowych.\r\n# ==================================================================\r\n\r\n# ---------- WEJSCIA (jak w Twoim dotychczasowym skrypcie) ----------\r\nbuildings = IN[0]\r\nbase_x = IN[1][0]      # E (easting)  kotwicy w EPSG:2180   <-- patrz UWAGA O OSIACH\r\nbase_y = IN[1][1]      # N (northing) kotwicy w EPSG:2180\r\nrotation = IN[2]\r\nscale = IN[3]\r\n# IN[4] = uklad docelowy PL-2000: 2176 / 2177 / 2178 / 2179\r\n#         albo 0 / None = automatycznie, wg dlugosci geograficznej dzialki\r\n#         (strefa 5: 15°E, 6: 18°E, 7: 21°E, 8: 24°E; Warszawa = 2178, Katowice = 2177)\r\ntry:\r\n    target_epsg = int(IN[4]) if IN[4] not in (None, \"\") else 0\r\nexcept (IndexError, ValueError, TypeError):\r\n    target_epsg = 0\r\n\r\n# UWAGA O OSIACH:\r\n#   Wyprowadzone z Twoich danych P1: point[0] = E (~436xxx), point[1] = N (~434xxx),\r\n#   i tak samo kotwica: base_x = E, base_y = N.\r\n#   Jesli po imporcie budynki wyjda lustrzane albo obrocone o 90 st.,\r\n#   to znaczy ze w Twoim GML kolejnosc jest odwrotna (N,E) - wtedy\r\n#   zamien miejscami argumenty w wywolaniach epsg2180_to_2000(...).\r\n\r\n# ---------- ELIPSOIDA GRS80 (wspolna dla 2180 i 2177) ----------\r\nA_AXIS = 6378137.0                  # polos wielka [m]\r\nF = 1.0 / 298.257222101             # splaszczenie\r\nE2 = F * (2.0 - F)                  # mimosrod^2\r\nE_ECC = math.sqrt(E2)               # mimosrod pierwszy\r\nn = F / (2.0 - F)                   # trzecie splaszczenie\r\n\r\n# promien prostujacy (razy k0 daje skale odwzorowania)\r\nA_RECT = (A_AXIS / (1.0 + n)) * (1.0 + n**2/4.0 + n**4/64.0)\r\n\r\n# wspolczynniki szeregu Krugera - WPROST (phi,lam -> E,N)\r\nALPHA = [\r\n    n/2.0 - 2.0*n**2/3.0 + 5.0*n**3/16.0 + 41.0*n**4/180.0,\r\n    13.0*n**2/48.0 - 3.0*n**3/5.0 + 557.0*n**4/1440.0,\r\n    61.0*n**3/240.0 - 103.0*n**4/140.0,\r\n    49561.0*n**4/161280.0,\r\n]\r\n# wspolczynniki szeregu Krugera - ODWROTNE (E,N -> phi,lam)\r\nBETA = [\r\n    n/2.0 - 2.0*n**2/3.0 + 37.0*n**3/96.0 - n**4/360.0,\r\n    n**2/48.0 + n**3/15.0 - 437.0*n**4/1440.0,\r\n    17.0*n**3/480.0 - 37.0*n**4/840.0,\r\n    4397.0*n**4/161280.0,\r\n]\r\n\r\n# ---------- PARAMETRY STREFOWE:  (lambda0 [rad], k0, FE, FN) ----------\r\nP2180 = (math.radians(19.0), 0.9993,  500000.0, -5300000.0)   # PL-1992\r\n# PL-2000: strefy co 3°, poludnik osiowy 15/18/21/24°E, FE = numer strefy * 1e6 + 500 000\r\nPL2000 = {\r\n    2176: (math.radians(15.0), 0.999923, 5500000.0, 0.0),   # strefa 5\r\n    2177: (math.radians(18.0), 0.999923, 6500000.0, 0.0),   # strefa 6\r\n    2178: (math.radians(21.0), 0.999923, 7500000.0, 0.0),   # strefa 7\r\n    2179: (math.radians(24.0), 0.999923, 8500000.0, 0.0),   # strefa 8\r\n}\r\n\r\n# ---------- TM WPROST: (phi, lam) -> (E, N) ----------\r\ndef tm_forward(phi, lam, params):\r\n    lam0, k0, FE, FN = params\r\n    dl = lam - lam0\r\n    tau = math.tan(phi)\r\n    # szerokosc konformalna (dokladnie, przez mimosrod)\r\n    sigma = math.sinh(E_ECC * math.atanh(E_ECC * tau / math.sqrt(1.0 + tau*tau)))\r\n    taup = tau*math.sqrt(1.0 + sigma*sigma) - sigma*math.sqrt(1.0 + tau*tau)\r\n    xip = math.atan2(taup, math.cos(dl))\r\n    etap = math.asinh(math.sin(dl) / math.sqrt(taup*taup + math.cos(dl)**2))\r\n    xi, eta = xip, etap\r\n    for j in range(1, 5):\r\n        a = ALPHA[j-1]\r\n        xi  += a * math.sin(2*j*xip) * math.cosh(2*j*etap)\r\n        eta += a * math.cos(2*j*xip) * math.sinh(2*j*etap)\r\n    E = FE + k0 * A_RECT * eta\r\n    N = FN + k0 * A_RECT * xi\r\n    return E, N\r\n\r\n# ---------- TM ODWROTNE: (E, N) -> (phi, lam) ----------\r\ndef tm_inverse(E, N, params):\r\n    lam0, k0, FE, FN = params\r\n    xi  = (N - FN) / (k0 * A_RECT)\r\n    eta = (E - FE) / (k0 * A_RECT)\r\n    xip, etap = xi, eta\r\n    for j in range(1, 5):\r\n        b = BETA[j-1]\r\n        xip  -= b * math.sin(2*j*xi) * math.cosh(2*j*eta)\r\n        etap -= b * math.cos(2*j*xi) * math.sinh(2*j*eta)\r\n    taup = math.sin(xip) / math.sqrt(math.sinh(etap)**2 + math.cos(xip)**2)\r\n    # Newton: z konformalnej (taup) odzyskujemy geodezyjna (tau)\r\n    tau = taup\r\n    for _ in range(6):\r\n        sigma = math.sinh(E_ECC * math.atanh(E_ECC * tau / math.sqrt(1.0 + tau*tau)))\r\n        taup_i = tau*math.sqrt(1.0 + sigma*sigma) - sigma*math.sqrt(1.0 + tau*tau)\r\n        dtau = ((taup - taup_i) * (1.0 + (1.0 - E2)*tau*tau)\r\n                / ((1.0 - E2) * math.sqrt(1.0 + tau*tau) * math.sqrt(1.0 + taup_i*taup_i)))\r\n        tau += dtau\r\n        if abs(dtau) < 1e-12:\r\n            break\r\n    phi = math.atan(tau)\r\n    lam = lam0 + math.atan2(math.sinh(etap), math.cos(xip))\r\n    return phi, lam\r\n\r\n# ---------- wybor strefy PL-2000 ----------\r\ndef strefa_pl2000(E, N):\r\n    \"\"\"EPSG strefy PL-2000 wg dlugosci geograficznej punktu (granice stref: 16.5, 19.5, 22.5°E).\"\"\"\r\n    _, lam = tm_inverse(E, N, P2180)\r\n    lon = math.degrees(lam)\r\n    if lon < 16.5:\r\n        return 2176\r\n    if lon < 19.5:\r\n        return 2177\r\n    if lon < 22.5:\r\n        return 2178\r\n    return 2179\r\n\r\nif target_epsg == 0:\r\n    target_epsg = strefa_pl2000(base_x, base_y)\r\nif target_epsg not in PL2000:\r\n    raise ValueError(\"IN[4]: nieobslugiwany uklad EPSG:{0}. Dostepne: 2176, 2177, 2178, 2179 \"\r\n                     \"albo 0 = automatycznie.\".format(target_epsg))\r\nP2000 = PL2000[target_epsg]\r\n\r\n# ---------- 2180 -> PL-2000 (przez wspolne (phi, lam)) ----------\r\ndef epsg2180_to_2000(E, N):\r\n    phi, lam = tm_inverse(E, N, P2180)\r\n    return tm_forward(phi, lam, P2000)\r\n\r\n# ==================================================================\r\n#  GLOWNE PRZETWARZANIE\r\n#  KLUCZOWE: kotwice tez reprojektujemy do PL-2000 - inaczej znow\r\n#  zmieszalibysmy uklady. NIE dodajemy juz recznie 0.8 st.:\r\n#  reprojekcja niesie zbieznosc poludnikow w sobie.\r\n# ==================================================================\r\nbase_e_2000, base_n_2000 = epsg2180_to_2000(base_x, base_y)\r\n\r\nrotation_rad = math.radians(rotation)\r\ncos_r = math.cos(rotation_rad)\r\nsin_r = math.sin(rotation_rad)\r\n\r\ndef point_2180_to_revit(point):\r\n    e2000, n2000 = epsg2180_to_2000(point[0], point[1])   # point[0]=E, point[1]=N\r\n    dX = e2000 - base_e_2000\r\n    dY = n2000 - base_n_2000\r\n    x = dX * cos_r - dY * sin_r\r\n    y = dX * sin_r + dY * cos_r\r\n    return [x * scale, y * scale]\r\n\r\nfor building in buildings:\r\n    building[\"outline\"] = [point_2180_to_revit(p) for p in building[\"outline\"]]\r\n\r\nOUT = buildings",
+      "Engine": "CPython3",
+      "VariableInputPorts": true,
+      "Id": "fe83556e066843afadf1fd578284f012",
+      "NodeType": "PythonScriptNode",
+      "Inputs": [
+        {
+          "Id": "2c476c2c6c5c423e8c8d39c5c4c75da3",
+          "Name": "IN[0]",
+          "Description": "Input #0",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "23966bce4fb946beb7cfd68b723edb33",
+          "Name": "IN[1]",
+          "Description": "Input #1",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "fddf4449a1e249caa8c8941cb5d4573d",
+          "Name": "IN[2]",
+          "Description": "Input #2",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "ede13e0b8d484f1fbf3b48f55a9b37cc",
+          "Name": "IN[3]",
+          "Description": "Input #3",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "7cc3cd4e42214da192f0481eeee79593",
+          "Name": "IN[4]",
+          "Description": "Input #4",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "1e8c3b04358941aca02ff4f955eaa605",
+          "Name": "OUT",
+          "Description": "Result of the python script",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Runs an embedded Python script."
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "8ceee3ea34f249929a9f86cf493a361a",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "2c118c1d6ea6499680a468f01620f94e",
+          "Name": "dictionary",
+          "Description": "DesignScript.Builtin.Dictionary",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "b50fc839eb964e66ba82bd49b607e4f7",
+          "Name": "key",
+          "Description": "The key in the Dictionary to obtain value for\n\nstring",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "ebb01e5f37784e5aa8970a3f33d66461",
+          "Name": "value",
+          "Description": "Value at the specified key or null if it is not set",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "DesignScript.Builtin.Dictionary.ValueAtKey@string",
+      "Replication": "Auto",
+      "Description": "Obtain the value at a specified key\n\nDictionary.ValueAtKey (key: string): var[]..[]"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.CodeBlockNodeModel, DynamoCore",
+      "Id": "4c39014388ef416a8e0bd979f1ceb8e0",
+      "NodeType": "CodeBlockNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "9a29fe5f753f49189ef77fc99acb6968",
+          "Name": "string",
+          "Description": "\"base_z\"",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Allows for DesignScript code to be authored directly",
+      "Code": "\"base_z\";"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.CodeBlockNodeModel, DynamoCore",
+      "Id": "611fad8ff7514918a153a20e6cc7b7c5",
+      "NodeType": "CodeBlockNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "f833985ba5264182a3700f2e7b55fb38",
+          "Name": "string",
+          "Description": "\"C:\\Users\\Admin\\Documents\\GML\\1465\\1465_N-34-139-a-c-1-3.gml\"",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Allows for DesignScript code to be authored directly",
+      "Code": "\"C:\\\\Users\\\\Admin\\\\Documents\\\\GML\\\\1465\\\\1465_N-34-139-a-c-1-3.gml\";"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "ae49d68fe6f94a3db6284a754810af49",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "4da86ce9c19c4123b34309e4e809321e",
+          "Name": "list",
+          "Description": "List to get the item count of.\n\nvar[]..[]",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "d40881acbfb14634a2b8e67be202b64b",
+          "Name": "int",
+          "Description": "List length.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "DSCore.List.Count@var[]..[]",
+      "Replication": "Auto",
+      "Description": "Returns the number of items stored in the given list.\n\nList.Count (list: var[]..[]): int"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Watch, CoreNodeModels",
+      "WatchWidth": 42.666666666666664,
+      "WatchHeight": 40.0,
+      "Id": "5b605b0f40ac4e7cb3fc5f75ac9700c4",
+      "NodeType": "ExtensionNode",
+      "Inputs": [
+        {
+          "Id": "45c8348ba5c5466ba3219e66ee1b288f",
+          "Name": "",
+          "Description": "Node to show output from",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "0ead2f922c63473a84fc34e4027d9a34",
+          "Name": "",
+          "Description": "Node output",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Visualizes a node's output"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "68e16d0c6c744d57b327276978396431",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "134de052ce3c48e7b649068e51e0efa5",
+          "Name": "points",
+          "Description": "List of points from which to prune duplicates\n\nPoint[]",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "c2985e5b161e473faaea7023aed2495b",
+          "Name": "tolerance",
+          "Description": "Tolerance used for pruning\n\ndouble\nDefault value : 0.001",
+          "UsingDefaultValue": true,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "09f37108a5eb4bf5b80afd9e4f25359f",
+          "Name": "Point[]",
+          "Description": "Unique points",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "Autodesk.DesignScript.Geometry.Point.PruneDuplicates@Autodesk.DesignScript.Geometry.Point[],double",
+      "Replication": "Auto",
+      "Description": "Prune points to exclude duplicates within tolerance of included points\n\nPoint.PruneDuplicates (points: Point[], tolerance: double = 0.001): Point[]"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Input.DoubleSlider, CoreNodeModels",
+      "NumberType": "Double",
+      "MaximumValue": 10.0,
+      "MinimumValue": 0.0,
+      "StepValue": 0.1,
+      "Id": "7d77fec9d2ce456a875021e199a49ae3",
+      "NodeType": "NumberInputNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "6c5068fafd954ca397663bb586994662",
+          "Name": "",
+          "Description": "Double",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Produces numeric values",
+      "InputValue": 0.8
+    },
+    {
+      "ConcreteType": "PythonNodeModels.PythonNode, PythonNodeModels",
+      "Code": "# -*- coding: utf-8 -*-\r\n\"\"\"\r\nDynamo – węzeł Python: wyszukiwanie plików GML z modelami 3D budynków (GUGiK, LoD1)\r\nna podstawie współrzędnych działki.\r\n\r\nNazwa pliku GUGiK:  <TERYT powiatu>_<godło arkusza 1:5000 w układzie PL-1992>.gml\r\n                    np. 1465_N-34-138-b-d-2-2.gml\r\n\r\nWEJŚCIA\r\n  IN[0]  punkty       – lista punktów działki w kolejności [wschodnia, północna] w metrach,\r\n                        np. [[636776.54, 486402.85]] albo narożniki działki [[E1, N1], [E2, N2], ...];\r\n                        przyjmuje też pojedynczy punkt [E, N] oraz punkty Dynamo (Point: X = E, Y = N)\r\n  IN[1]  epsg         – układ współrzędnych: 2180 (PL-1992, domyślnie) lub 2176–2179 (PL-2000 strefy 5–8)\r\n  IN[2]  bufor        – promień otoczenia [m] dodawany wokół prostokąta obejmującego wszystkie punkty;\r\n                        0 = tylko arkusze, w których leżą same punkty\r\n  IN[3]  biblioteka   – (opcjonalnie) folder z rozpakowanymi paczkami GML; pusty / None = bez wyszukiwania\r\n\r\n  Uwaga: Geoportal podaje współrzędne w konwencji geodezyjnej (X = północna, Y = wschodnia).\r\n  Do skryptu trafiają w kolejności [Y, X] z Geoportalu, czyli [wschodnia, północna].\r\n\r\nWYJŚCIE  OUT = [godła, wzorce_nazw, znalezione_pliki, brakujące_godła]\r\n  godła            – lista godeł arkuszy 1:5000 pokrywających obszar\r\n  wzorce_nazw      – wzorce nazw plików, np. \"*_N-34-138-b-d-2-2.gml\" (TERYT zależy od powiatu)\r\n  znalezione_pliki – pełne ścieżki plików z biblioteki pasujących do godeł (wszystkie powiaty)\r\n  brakujące_godła  – godła, dla których w bibliotece nie ma żadnego pliku\r\n\r\nUWAGI\r\n  * Budynki są przypisane w całości do jednego arkusza i mogą wystawać poza jego granicę\r\n    o kilkadziesiąt metrów – dlatego bufor warto powiększyć o ok. 100 m.\r\n  * Na granicy powiatu ten sam arkusz występuje w paczkach kilku powiatów (różny TERYT);\r\n    wyszukiwanie po samym godle zwraca je wszystkie.\r\n  * Kod zgodny z IronPython 2.7 i CPython 3 (bez f-stringów i adnotacji typów).\r\n\"\"\"\r\n\r\nimport math\r\nimport os\r\n\r\n# ---------------------------------------------------------------------------\r\n# Elipsoida GRS80 i parametry odwzorowań Gaussa-Krügera\r\n# ---------------------------------------------------------------------------\r\nA_GRS80 = 6378137.0\r\nF_GRS80 = 1.0 / 298.257222101\r\nE2 = F_GRS80 * (2.0 - F_GRS80)          # kwadrat pierwszego mimośrodu\r\nEP2 = E2 / (1.0 - E2)                   # kwadrat drugiego mimośrodu\r\n\r\n# epsg: (południk osiowy [°], skala na południku osiowym, false easting, false northing)\r\nUKLADY = {\r\n    2180: (19.0, 0.9993,   500000.0, -5300000.0),   # PL-1992\r\n    2176: (15.0, 0.999923, 5500000.0, 0.0),         # PL-2000 strefa 5\r\n    2177: (18.0, 0.999923, 6500000.0, 0.0),         # PL-2000 strefa 6\r\n    2178: (21.0, 0.999923, 7500000.0, 0.0),         # PL-2000 strefa 7\r\n    2179: (24.0, 0.999923, 8500000.0, 0.0),         # PL-2000 strefa 8\r\n}\r\n\r\n# Numer arkusza 1:100 000 (1–144). W nazwach GUGiK z Warszawy występują liczby 3-cyfrowe (126, 138);\r\n# rozporządzenie przewiduje zapis 001–144. Jeśli pliki z innego regionu mają numery z zerami\r\n# wiodącymi (np. \"064\"), zmień na True.\r\nZERA_WIODACE_1_100K = False\r\n\r\n\r\ndef dlugosc_luku_poludnika(phi):\r\n    \"\"\"Długość łuku południka od równika do szerokości phi [rad].\"\"\"\r\n    e4 = E2 * E2\r\n    e6 = e4 * E2\r\n    return A_GRS80 * ((1 - E2 / 4 - 3 * e4 / 64 - 5 * e6 / 256) * phi\r\n                      - (3 * E2 / 8 + 3 * e4 / 32 + 45 * e6 / 1024) * math.sin(2 * phi)\r\n                      + (15 * e4 / 256 + 45 * e6 / 1024) * math.sin(4 * phi)\r\n                      - (35 * e6 / 3072) * math.sin(6 * phi))\r\n\r\n\r\ndef odwzorowanie_odwrotne(easting, northing, epsg):\r\n    \"\"\"Współrzędne płaskie (E, N) -> szerokość i długość geograficzna [°] na GRS80.\"\"\"\r\n    if epsg not in UKLADY:\r\n        raise ValueError(\"Nieobsługiwany układ EPSG:{0}. Dostępne: {1}\".format(epsg, sorted(UKLADY)))\r\n    lon0, k0, fe, fn = UKLADY[epsg]\r\n\r\n    x = (easting - fe) / k0\r\n    m = (northing - fn) / k0\r\n\r\n    # szerokość punktu „podstawy” (footpoint latitude)\r\n    mu = m / (A_GRS80 * (1 - E2 / 4 - 3 * E2 ** 2 / 64 - 5 * E2 ** 3 / 256))\r\n    e1 = (1 - math.sqrt(1 - E2)) / (1 + math.sqrt(1 - E2))\r\n    phi1 = (mu\r\n            + (3 * e1 / 2 - 27 * e1 ** 3 / 32) * math.sin(2 * mu)\r\n            + (21 * e1 ** 2 / 16 - 55 * e1 ** 4 / 32) * math.sin(4 * mu)\r\n            + (151 * e1 ** 3 / 96) * math.sin(6 * mu)\r\n            + (1097 * e1 ** 4 / 512) * math.sin(8 * mu))\r\n\r\n    sin1, cos1, tan1 = math.sin(phi1), math.cos(phi1), math.tan(phi1)\r\n    c1 = EP2 * cos1 ** 2\r\n    t1 = tan1 ** 2\r\n    n1 = A_GRS80 / math.sqrt(1 - E2 * sin1 ** 2)\r\n    r1 = A_GRS80 * (1 - E2) / (1 - E2 * sin1 ** 2) ** 1.5\r\n    d = x / n1\r\n\r\n    phi = phi1 - (n1 * tan1 / r1) * (\r\n        d ** 2 / 2\r\n        - (5 + 3 * t1 + 10 * c1 - 4 * c1 ** 2 - 9 * EP2) * d ** 4 / 24\r\n        + (61 + 90 * t1 + 298 * c1 + 45 * t1 ** 2 - 252 * EP2 - 3 * c1 ** 2) * d ** 6 / 720)\r\n    lam = (d\r\n           - (1 + 2 * t1 + c1) * d ** 3 / 6\r\n           + (5 - 2 * c1 + 28 * t1 - 3 * c1 ** 2 + 8 * EP2 + 24 * t1 ** 2) * d ** 5 / 120) / cos1\r\n\r\n    return math.degrees(phi), lon0 + math.degrees(lam)\r\n\r\n\r\ndef godlo_1_5000(lat, lon):\r\n    \"\"\"Szerokość i długość geograficzna [°] -> godło arkusza 1:5000 w układzie PL-1992.\"\"\"\r\n    eps = 1e-12   # zabezpieczenie przed punktem leżącym dokładnie na granicy arkuszy\r\n\r\n    # 1:1 000 000 – pas szerokości (litera) i kolumna (liczba)\r\n    pas = int(math.floor(lat / 4.0))\r\n    kolumna = int(math.floor(lon / 6.0)) + 31\r\n    litera = chr(ord('A') + pas)\r\n    gora = (pas + 1) * 4.0\r\n    lewo = (kolumna - 31) * 6.0\r\n\r\n    # 1:100 000 – siatka 12 x 12, numeracja od lewego górnego, rzędami\r\n    wys = 20.0 / 60.0\r\n    szer = 30.0 / 60.0\r\n    rzad = int((gora - lat - eps) / wys)\r\n    kol = int((lon - lewo + eps) / szer)\r\n    numer = rzad * 12 + kol + 1\r\n    gora -= rzad * wys\r\n    lewo += kol * szer\r\n    numer_txt = \"{0:03d}\".format(numer) if ZERA_WIODACE_1_100K else str(numer)\r\n\r\n    czlony = [litera, str(kolumna), numer_txt]\r\n\r\n    # kolejne podziały na ćwiartki: 1:50 000 i 1:25 000 literami, 1:10 000 i 1:5000 cyframi\r\n    for oznaczenia in (\"abcd\", \"abcd\", \"1234\", \"1234\"):\r\n        wys /= 2.0\r\n        szer /= 2.0\r\n        r = 1 if (gora - lat - eps) >= wys else 0     # 0 = górny rząd, 1 = dolny\r\n        c = 1 if (lon - lewo + eps) >= szer else 0    # 0 = lewa kolumna, 1 = prawa\r\n        czlony.append(oznaczenia[r * 2 + c])\r\n        gora -= r * wys\r\n        lewo += c * szer\r\n\r\n    return \"-\".join(czlony)\r\n\r\n\r\ndef _czy_liczba(v):\r\n    \"\"\"True dla pojedynczej liczby (także long z IronPythona i System.Double), False dla list.\"\"\"\r\n    if hasattr(v, \"__len__\"):\r\n        return False\r\n    try:\r\n        float(v)\r\n        return True\r\n    except (TypeError, ValueError):\r\n        return False\r\n\r\n\r\ndef normalizuj_punkty(punkty):\r\n    \"\"\"Zamienia wejście na listę krotek (E, N). Obsługuje [[E, N], ...], [E, N] i punkty Dynamo.\"\"\"\r\n    if hasattr(punkty, \"X\") and hasattr(punkty, \"Y\"):          # pojedynczy Point\r\n        return [(float(punkty.X), float(punkty.Y))]\r\n    punkty = list(punkty)\r\n    if len(punkty) == 2 and all(_czy_liczba(v) for v in punkty):   # pojedynczy [E, N]\r\n        return [(float(punkty[0]), float(punkty[1]))]\r\n    wynik = []\r\n    for p in punkty:\r\n        if hasattr(p, \"X\") and hasattr(p, \"Y\"):\r\n            wynik.append((float(p.X), float(p.Y)))\r\n        else:\r\n            p = list(p)\r\n            if len(p) < 2:\r\n                raise ValueError(\"Punkt musi mieć postać [wschodnia, północna], otrzymano: {0}\".format(p))\r\n            wynik.append((float(p[0]), float(p[1])))\r\n    if not wynik:\r\n        raise ValueError(\"Lista punktów jest pusta.\")\r\n    return wynik\r\n\r\n\r\ndef godla_obszaru(punkty, epsg, bufor):\r\n    \"\"\"Godła arkuszy 1:5000 pokrywających prostokąt obejmujący punkty, powiększony o bufor.\"\"\"\r\n    def godlo_punktu(e, n):\r\n        lat, lon = odwzorowanie_odwrotne(e, n, epsg)\r\n        return godlo_1_5000(lat, lon)\r\n\r\n    wynik = []\r\n    for e, n in punkty:                       # arkusze samych punktów – zawsze\r\n        g = godlo_punktu(e, n)\r\n        if g not in wynik:\r\n            wynik.append(g)\r\n\r\n    bufor = bufor or 0.0\r\n    e_min = min(p[0] for p in punkty) - bufor\r\n    e_max = max(p[0] for p in punkty) + bufor\r\n    n_min = min(p[1] for p in punkty) - bufor\r\n    n_max = max(p[1] for p in punkty) + bufor\r\n\r\n    # siatka punktów kontrolnych co <= 500 m (arkusz 1:5000 ma ok. 2,2 x 2,3 km,\r\n    # więc żaden arkusz przecinający prostokąt nie zostanie pominięty)\r\n    krok_max = 500.0\r\n    ne = max(1, int(math.ceil((e_max - e_min) / krok_max)))\r\n    nn = max(1, int(math.ceil((n_max - n_min) / krok_max)))\r\n    if e_max > e_min or n_max > n_min:\r\n        for i in range(ne + 1):\r\n            for j in range(nn + 1):\r\n                e = e_min + (e_max - e_min) * i / ne\r\n                n = n_min + (n_max - n_min) * j / nn\r\n                g = godlo_punktu(e, n)\r\n                if g not in wynik:\r\n                    wynik.append(g)\r\n    return sorted(wynik)\r\n\r\n\r\ndef znajdz_pliki(biblioteka, godla):\r\n    \"\"\"Przeszukuje folder (rekurencyjnie) i zwraca pliki *_<godło>.gml oraz godła bez plików.\"\"\"\r\n    znalezione = []\r\n    trafione = set()\r\n    if biblioteka and os.path.isdir(biblioteka):\r\n        konce = dict((\"_\" + g + \".gml\", g) for g in godla)\r\n        for katalog, _, pliki in os.walk(biblioteka):\r\n            for nazwa in pliki:\r\n                for koniec, g in konce.items():\r\n                    if nazwa.endswith(koniec):\r\n                        znalezione.append(os.path.join(katalog, nazwa))\r\n                        trafione.add(g)\r\n    brakujace = [g for g in godla if g not in trafione]\r\n    return sorted(znalezione), brakujace\r\n\r\n\r\n# ---------------------------------------------------------------------------\r\n# Wejścia / wyjścia Dynamo\r\n# ---------------------------------------------------------------------------\r\ndef _wejscie(i, domyslna):\r\n    try:\r\n        v = IN[i]\r\n        return domyslna if v is None or v == \"\" else v\r\n    except (NameError, IndexError):\r\n        return domyslna\r\n\r\n\r\nif \"IN\" in globals():\r\n    _punkty = normalizuj_punkty(IN[0])\r\n    _epsg = int(_wejscie(1, 2180))\r\n    _bufor = float(_wejscie(2, 0))\r\n    _bib = _wejscie(3, None)\r\n\r\n    _godla = godla_obszaru(_punkty, _epsg, _bufor)\r\n    _pliki, _brak = znajdz_pliki(_bib, _godla) if _bib else ([], _godla)\r\n    OUT = [_godla, [\"*_\" + g + \".gml\" for g in _godla], _pliki, _brak]\r\n",
+      "Engine": "CPython3",
+      "VariableInputPorts": true,
+      "Id": "efec9ab7e2b44adf9143625718483a48",
+      "NodeType": "PythonScriptNode",
+      "Inputs": [
+        {
+          "Id": "97f9b0d00a764c349a6618cdebcd347d",
+          "Name": "IN[0]",
+          "Description": "Input #0",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "798b1fb7e548420cbee315331ef474a2",
+          "Name": "IN[1]",
+          "Description": "Input #1",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "331ed973ec0d474e8cd564f1818512c1",
+          "Name": "IN[2]",
+          "Description": "Input #2",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "45b6e4c090aa4a12b7577d9b8eeaadfb",
+          "Name": "IN[3]",
+          "Description": "Input #3",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "07df411a15b844c9ac0cdc17dba04c6c",
+          "Name": "OUT",
+          "Description": "Result of the python script",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Runs an embedded Python script."
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.CodeBlockNodeModel, DynamoCore",
+      "Id": "25e7447c3fee48f6b40e245745f5db9f",
+      "NodeType": "CodeBlockNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "19e47a9e692e4e208afffd24e217d40f",
+          "Name": "string",
+          "Description": "\"C:\\Users\\Admin\\Documents\\GML\"",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Allows for DesignScript code to be authored directly",
+      "Code": "\"C:\\\\Users\\\\Admin\\\\Documents\\\\GML\";"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Input.DoubleSlider, CoreNodeModels",
+      "NumberType": "Double",
+      "MaximumValue": 100.0,
+      "MinimumValue": 0.0,
+      "StepValue": 0.1,
+      "Id": "57e82f9b20134c989b745fa3ab35f27b",
+      "NodeType": "NumberInputNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "1ad9354423d44693a34e45941dd2f7c7",
+          "Name": "",
+          "Description": "Double",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Produces numeric values",
+      "InputValue": 10.0
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "10c6315416d5470694398fce918fd7d0",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "b90183792fe24f1cad3a85d467f4141b",
+          "Name": "list",
+          "Description": "List to fetch an item from.\n\nvar[]..[]",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "5c679bdb7860494f9776c28a20b1db20",
+          "Name": "index",
+          "Description": "Index of the item to be fetched.\n\nint",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "fb71dd6425af493284613c50cd930467",
+          "Name": "item",
+          "Description": "Item in the list at the given index.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "DSCore.List.GetItemAtIndex@var[]..[],int",
+      "Replication": "Auto",
+      "Description": "Returns an item from the given list that's located at the specified index.\n\nList.GetItemAtIndex (list: var[]..[], index: int): var[]..[]"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.CodeBlockNodeModel, DynamoCore",
+      "Id": "72a3f11dabea41f6929fbaa4c9c40dc6",
+      "NodeType": "CodeBlockNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "341bc1110d3e4f3d84605d0ede10bf12",
+          "Name": "integer",
+          "Description": "2",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Allows for DesignScript code to be authored directly",
+      "Code": "2;"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Watch, CoreNodeModels",
+      "WatchWidth": 420.0,
+      "WatchHeight": 40.0,
+      "Id": "b1fe6a93d23f499a9ba2c9a744d0077c",
+      "NodeType": "ExtensionNode",
+      "Inputs": [
+        {
+          "Id": "96bcf7232b20413c9a420dd966c558b5",
+          "Name": "",
+          "Description": "Node to show output from",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "4c6f1ac2ada24c989d4dcff81b226c4c",
+          "Name": "",
+          "Description": "Node output",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Visualizes a node's output"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Watch, CoreNodeModels",
+      "WatchWidth": 420.0,
+      "WatchHeight": 40.0,
+      "Id": "e02c6c7005f649799342f06cd0614142",
+      "NodeType": "ExtensionNode",
+      "Inputs": [
+        {
+          "Id": "0b9627ffe8344ddd919aa048b5a47e00",
+          "Name": "",
+          "Description": "Node to show output from",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "914f95c6b2fe46dbb3a41f1f754998b0",
+          "Name": "",
+          "Description": "Node output",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Visualizes a node's output"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "0c189a6366ed41dbb73c31648fd8bd14",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "a9bf3f828355401188c9083ce71e1915",
+          "Name": "list",
+          "Description": "List to get the first item from.\n\nvar[]..[]",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "6c070e81db244b52bbd42f7229113406",
+          "Name": "item",
+          "Description": "First item in the list.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "DSCore.List.FirstItem@var[]..[]",
+      "Replication": "Auto",
+      "Description": "Returns the first item in a list.\n\nList.FirstItem (list: var[]..[]): var[]..[]"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Input.DoubleInput, CoreNodeModels",
+      "NumberType": "Double",
+      "Id": "8e484b990de3474baee0ac8b03c62161",
+      "NodeType": "NumberInputNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "0017b879565d46629de35ad9dd3e4610",
+          "Name": "",
+          "Description": "Double",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Creates a number.",
+      "InputValue": 0.0
+    }
+  ],
+  "Connectors": [
+    {
+      "Start": "f39bc789c9c5476e8f45fa81a8919da2",
+      "End": "8db73664ce064926bf6168026f54369f",
+      "Id": "c5fbfa3ef3db45b8a4aa8dca5535e36d",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "28157ba518434584912e93c1e98aebf1",
+      "End": "68ba88f1e7df4f10b66215098077ccae",
+      "Id": "5deb898472074eddbae75f830bc58cd2",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "28157ba518434584912e93c1e98aebf1",
+      "End": "07fda3533f0a4c0791ebbb2648c9c928",
+      "Id": "1a1ea04e2eea4c36a403fc188464895c",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "01cb75d4ba374a53bd67b7422042ff2c",
+      "End": "f78c0ce26bfc41f6a189f86eb08c4db1",
+      "Id": "2be4f8eba33d41a5bc0254a15da3a9e5",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "b3277be197b047ecb38729b4494150be",
+      "End": "6381fb1d64754f87a2c420059807d1ab",
+      "Id": "f2ff8c58ae60430d943b7c09e38c3ea9",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "c7d5f66ad89e4930885248fcdef1eeea",
+      "End": "63b6c85999484111b6dcf54281715c1b",
+      "Id": "8f98dee1f42c4e4db45be3ed2e1a360c",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "65c9a2c764a84d7a9e07f5a1e89fd6e9",
+      "End": "63abb68f69534fc8933d3f4f8d6b6daa",
+      "Id": "e0fc7cd201084c0a8576164fe142b279",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "862469035e9c4124b9125508ef7e1307",
+      "End": "e63599b0e27a4f6fae1955a9bd2ac8e5",
+      "Id": "390c349dd6ae410f958024aadaa909a6",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "eef6ac503b874f3ca173b8a86a5201bd",
+      "End": "4cd2776510e548e981be962ca06e190e",
+      "Id": "887fe42947614314a4d0fd0f765bea57",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "eef6ac503b874f3ca173b8a86a5201bd",
+      "End": "c3537fbe6b834d94a94a69e1e2be5efa",
+      "Id": "e1b6b0ea11ed445b8427ff9ac6ef4a06",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "eef6ac503b874f3ca173b8a86a5201bd",
+      "End": "23966bce4fb946beb7cfd68b723edb33",
+      "Id": "e1b3d4567f944bd1b55819d86b116428",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "eef6ac503b874f3ca173b8a86a5201bd",
+      "End": "97f9b0d00a764c349a6618cdebcd347d",
+      "Id": "c489bfc1f2a043f4a4956b0e427b15ec",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "e781438f4d304ec1b898978239d19705",
+      "End": "ede13e0b8d484f1fbf3b48f55a9b37cc",
+      "Id": "264db2bb3bcb4a51b51b182ec5c00834",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "78113dd2d9b04afbb846eb5e28ca0618",
+      "End": "bb2d96198b6e45c6b85e3e027808cb79",
+      "Id": "e49bf70372634fdc87154b40cd9b3044",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "4fb5c177c1ea4eddbff37b71597b8963",
+      "End": "a64771be23a945cdb1873db4066011b9",
+      "Id": "8c5a8fc84dec41daaf9c4d592e2106d2",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "a57844c784f5437b9dc58e79530cb365",
+      "End": "64cf75db4c3c419180688f09d59a57c7",
+      "Id": "22ea6f0c539c497f831a3cba09b1b1c9",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "a57844c784f5437b9dc58e79530cb365",
+      "End": "4da86ce9c19c4123b34309e4e809321e",
+      "Id": "afba9271a47744dd815acbadc00732e6",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "1b451dd9892e4636b2f518413f746297",
+      "End": "b9d8cfafefc9469ea20edaf3776969ab",
+      "Id": "ff6572796d664b8b8c9068e38d4b3180",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "1b451dd9892e4636b2f518413f746297",
+      "End": "e8aabce14f1748a99c3b0a408df1e1cf",
+      "Id": "6d4c84f013114d40bbc52e2df2e83f03",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "a057af40ded8413da3a4269732874fa1",
+      "End": "0fb25d023c2b464e88c29ed82e2629f6",
+      "Id": "b22aaf47b3f14257b23a592ed278a2c6",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "a057af40ded8413da3a4269732874fa1",
+      "End": "2d6940d3bcfe4fa6a4dc0f04be89034f",
+      "Id": "a2c750f815024793aef90c2d960b0361",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "7d7626a5be984215ab89f33b484d3fa9",
+      "End": "6146ecaa987747a49f84ee68bcc165a3",
+      "Id": "a6a7ac17234849ee9892b0904d174f0e",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "c302d2bfba3642e88cfc7dfe109ed858",
+      "End": "9626f775aa6b4e1b964d2d418805abeb",
+      "Id": "01fc29b9f3f749c4be4de5ba45cf69f9",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "fcc1040c94724d67b06f1ec5c2dbed1a",
+      "End": "9dd8b6a6ee8245d1b42680c35ef6ad26",
+      "Id": "496b80b114a64d5bb4c1a5d4d53c8d71",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "300a946e4385458fadd28d47866e357c",
+      "End": "380ce666c98741bba55779bd986c82a8",
+      "Id": "adb6179c4f3a4941bb0dcf0ae456f5d6",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "fabef878dfd64c719afbafb6325b70c2",
+      "End": "062511eb3f9f4451a5c5de7daa0563c9",
+      "Id": "8c5e021ae7284d10808d9cb2520a29cc",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "dc76843c6f9d4cf2a263a5687037b2e1",
+      "End": "0bdc537ee3e04fafb8bd1b5ecfcaeb8b",
+      "Id": "1149589ecf4f47f18848bfb4ada40b6d",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "87ed10b533b44626b42066c43af4f560",
+      "End": "2c476c2c6c5c423e8c8d39c5c4c75da3",
+      "Id": "c5e1a4220f25420fb398fecf54e861d4",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "0fb33df4afba4ac99c0ffb10e9de8068",
+      "End": "a9761efb48504825954a5acbf5370d92",
+      "Id": "260c680eb6264d7a95a7cbbd5669b6e5",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "fd86fc98efc24c4389a129f2b5f72b57",
+      "End": "b520776810034dd29197e91bf7d92a89",
+      "Id": "383b2b6d4a684ae6969fcaddb14f79b6",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "8faa765ba61045c991e226fd45cbb73d",
+      "End": "8f5251eab97a4f48ad7e54959a5bcce5",
+      "Id": "92596d3cb6ee4eb297eb1dbcd28b4b8d",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "a4575b98f22c4214b1316a316a76dd02",
+      "End": "ca8dd9e03dfb48a783f31877e6ef29f2",
+      "Id": "7943543dd33b4b01adc66252f64eb4e4",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "50e6cc876e5141c4a9a21cc94270b958",
+      "End": "e4a746df0d264f1ab888c834aca571f3",
+      "Id": "17aee79f6fd34e5c90dec323ed603721",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "c9ab2804dc574214a16ec42e2f7a6474",
+      "End": "8dec5df108c948dd98304d03b7c5d05d",
+      "Id": "2638b480f62247839276358241f22a86",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "a0209c50d32b4583a16aaa383a97bf1d",
+      "End": "c8be5f9312d344f9b6ff699bbaf1e2b2",
+      "Id": "d1c73dba9c314e9d96eb5fbcf6b3399d",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "4877bb6940c04ab28ba0eb975ddf4319",
+      "End": "05b912eddd0f4458a5af954b088f6e04",
+      "Id": "584a82ec56c54433b25b414e5ccabfe1",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "31ef77093fca443ba656dbf80a6388bc",
+      "End": "0e419a59b6e64825ba6d9aaf3ccb6a5f",
+      "Id": "b20477a732c8495a8f73a4c276b62478",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "53417692a0b34d88bb50775971c3ffa3",
+      "End": "098206e2baa4435dae7badf709f70bda",
+      "Id": "4c8762dcc7434ee1aad79f1d2a081898",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "a9f2574ce0c14840bec88b8d44c97333",
+      "End": "3a949d8b2fb5455785988363f23e175b",
+      "Id": "88f94638e3b54d62855fb47ccdad5144",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "34a0eefc091a434891b5780773ea9504",
+      "End": "697f81290b794933bf1afb9ce0dda46c",
+      "Id": "100f98c727e74503bea08583b7ab871e",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "34a0eefc091a434891b5780773ea9504",
+      "End": "5a2b8c8146bf4251b5920f9e5c3aff1b",
+      "Id": "7d37f30ff3e94c26b3396f572b50756b",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "e0654732821742649ed29c44627ac84c",
+      "End": "5216c7bdccff409a8a73fb7edb7167ae",
+      "Id": "1665a4f4d47a41da916fdbf8361056d4",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "e0654732821742649ed29c44627ac84c",
+      "End": "05a6d3308c8443b7bccb252f3161ccd9",
+      "Id": "3429284f303946c99c5cf1302bdb6c16",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "e0654732821742649ed29c44627ac84c",
+      "End": "13f240548af047f2a9a818894ddf12b5",
+      "Id": "863660da7ce34a1599b1b4302374f2c9",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "2d89247426a040b998c93f5d01a7a051",
+      "End": "aa9a0eeac7594aada391899e3be94381",
+      "Id": "8fe582b374d54c3bb61a0afac247ac30",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "2f3ef24bcfa44f16beaa29f5ca230002",
+      "End": "5954ef340c3a42b999c1ce1baddefff0",
+      "Id": "dd0c9d6407fa49c8af0baeeaf3f8ac6b",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "62a312b0c15d42af9dc3aef380c53545",
+      "End": "e1545850bc69464fb5ed02aa3fbee196",
+      "Id": "974ff44f6cf94833bc0f33b30c9583b0",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "a44f841e5c4b4eb59471b914cc87b48a",
+      "End": "79e547d6577a4b49a2f4a472e641bc7a",
+      "Id": "bf6e30c19e7845628321cf79d5e6cdf6",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "30bc31b69e4447d594729b96288c4461",
+      "End": "578679a2d7b6485da00f2c54bd7aa098",
+      "Id": "61a5fda5662b42c5ace7b211ffe54e8a",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "6d7ddda3d1234c72938049fffc3e1cc4",
+      "End": "134de052ce3c48e7b649068e51e0efa5",
+      "Id": "13d6d85a5e4945f3a14a85c5f6c748b4",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "4465dad9474c4c77a5ade78fb700d5aa",
+      "End": "bb5c842629a5491faa19d6815abdf3d2",
+      "Id": "e30a4bedd2dc42539393ff66a7131750",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "b66f4180e33847e6b37572d67ba2c3ac",
+      "End": "a4b5768aa8eb410f9496e827d0b2e43d",
+      "Id": "426143b55f2444a1b5d6318cece01a99",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "b66f4180e33847e6b37572d67ba2c3ac",
+      "End": "fddf4449a1e249caa8c8941cb5d4573d",
+      "Id": "34d9ea73e5984531866d95e85b77be78",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "9984e9cf0de54a09903afca66ae93fb4",
+      "End": "8e12e94ab427455b8be0bcf9cf90f034",
+      "Id": "6f041df2e24f4911bada86b8b4827415",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "65c617faa6d349d0b28142782eb409af",
+      "End": "fa7d43eb440a403b9c290702db9856f4",
+      "Id": "19efa8ba4f5040c8882966b621eac7eb",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "1e8c3b04358941aca02ff4f955eaa605",
+      "End": "9bf1573e69fa40fe82293c8a239ee019",
+      "Id": "a55045e3161d4f808ae9d41dceb8bc77",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "1e8c3b04358941aca02ff4f955eaa605",
+      "End": "bce54852764a4d03ad8f23ecf1857518",
+      "Id": "f642c2fbabb9438bb7f80def1af051fa",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "1e8c3b04358941aca02ff4f955eaa605",
+      "End": "bd97268bfa074eadb203fc791a4f4199",
+      "Id": "a359072b6b264cd7913fc8d2a72f5aa5",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "1e8c3b04358941aca02ff4f955eaa605",
+      "End": "2c118c1d6ea6499680a468f01620f94e",
+      "Id": "1692ae2d67a74c58930206ef24ab3b9b",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "ebb01e5f37784e5aa8970a3f33d66461",
+      "End": "f84e72fafb7e46d499ff39eaba3756f1",
+      "Id": "c546638fde9642f299496df8771ea6a9",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "9a29fe5f753f49189ef77fc99acb6968",
+      "End": "b50fc839eb964e66ba82bd49b607e4f7",
+      "Id": "557ff4797bbf4a7fa781e8ae2dd3b727",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "f833985ba5264182a3700f2e7b55fb38",
+      "End": "0b9627ffe8344ddd919aa048b5a47e00",
+      "Id": "e290b5fbddc44ae08a84c2ebda200300",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "d40881acbfb14634a2b8e67be202b64b",
+      "End": "45c8348ba5c5466ba3219e66ee1b288f",
+      "Id": "40d6622f10094d5c92ba6dd0920e506f",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "09f37108a5eb4bf5b80afd9e4f25359f",
+      "End": "1ef8ef211e2445d393c1eccbafcfcea8",
+      "Id": "9170a807c5c74a46947a64c17731a754",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "6c5068fafd954ca397663bb586994662",
+      "End": "c2985e5b161e473faaea7023aed2495b",
+      "Id": "5119de44c88544d98c46b6d464ce905e",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "07df411a15b844c9ac0cdc17dba04c6c",
+      "End": "b90183792fe24f1cad3a85d467f4141b",
+      "Id": "ba954f8a7d1746efb0e256c1a9eff139",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "19e47a9e692e4e208afffd24e217d40f",
+      "End": "45b6e4c090aa4a12b7577d9b8eeaadfb",
+      "Id": "68f6df3cef8d44c5a162e4d889e457e6",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "1ad9354423d44693a34e45941dd2f7c7",
+      "End": "331ed973ec0d474e8cd564f1818512c1",
+      "Id": "ebd33d3d10ef427589351ec54d05ef80",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "fb71dd6425af493284613c50cd930467",
+      "End": "a9bf3f828355401188c9083ce71e1915",
+      "Id": "4e3dfb3c2d2d4a82a94dd4d687c0e83d",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "341bc1110d3e4f3d84605d0ede10bf12",
+      "End": "5c679bdb7860494f9776c28a20b1db20",
+      "Id": "8e33bdc061fc44a982779f0324ec5714",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "6c070e81db244b52bbd42f7229113406",
+      "End": "bb15ca1276844a329badf3503b81576e",
+      "Id": "a040a430edcb4cc497997c9861956e53",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "6c070e81db244b52bbd42f7229113406",
+      "End": "96bcf7232b20413c9a420dd966c558b5",
+      "Id": "fc0b8845a52f449bb7bfc7f1c210f7ad",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "0017b879565d46629de35ad9dd3e4610",
+      "End": "7cc3cd4e42214da192f0481eeee79593",
+      "Id": "fe27ee660fee4a91919ca962b02638fc",
+      "IsHidden": "False"
+    }
+  ],
+  "Dependencies": [],
+  "NodeLibraryDependencies": [],
+  "EnableLegacyPolyCurveBehavior": true,
+  "Thumbnail": "",
+  "GraphDocumentationURL": null,
+  "ExtensionWorkspaceData": [
+    {
+      "ExtensionGuid": "28992e1d-abb9-417f-8b1b-05e053bee670",
+      "Name": "Properties",
+      "Version": "3.3",
+      "Data": {}
+    },
+    {
+      "ExtensionGuid": "DFBD9CC0-DB40-457A-939E-8C8555555A9D",
+      "Name": "Generative Design",
+      "Version": "8.2",
+      "Data": {}
+    }
+  ],
+  "Author": "",
+  "Linting": {
+    "activeLinter": "None",
+    "activeLinterId": "7b75fb44-43fd-4631-a878-29f4d5d8399a",
+    "warningCount": 0,
+    "errorCount": 0
+  },
+  "Bindings": [
+    {
+      "NodeId": "9c225891-3664-4cf5-aea9-a305b3bec8cd",
+      "Binding": {
+        "ByCurveAndHeight_InClassDecl-1_InFunctionScope-1_Instance0_9c225891-3664-4cf5-aea9-a305b3bec8cd": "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YiC+NIa0GIgvjSEtBuJLY0iLgfjSGNJiIL40hrQYiC+NIS0G4ktjSIuB+NIY0mIgvrQ/LW4xEF+aOloMxJemjhYD8aWpo8VAfGnqaDEQX5o6WgzEl6aOFgPxpamjxR58aeposQdfmjpa7MGX9ofDLfbgS0NGi/n3upHRI1RnsQdfmjpa7MGXVlRa7MGXhowWe/ClIaPFHnxpyGixB18aMlrswdeNjB763uTia+poMRBfmjpaDMSXpo4WA/GlqaPFQHxp6mgxEF+aOloMxJemjhYD8aWpo8VAfGnqaLEHX5o6WuzBl6aOFnvwpamjxR58aeposQdfmjpa7MGXpo4We/ClqaPFHnxp6mixB1+aOlrswZemjhZ78KWpo8UefGnqaDH/Xpo6Wsy/l6aOFvPvpamjxfx7aepoIf++0ZF2oai978e9C1183LvQLz7uXeg3H/cu9MXHvQt983HvQj98XLtQ1N734/nYLzWQf98/mnayyL9vyqedLPLv+3HtZFF7348/lkdayL/vH027YeTf9+PaDSP/vh/Xbhj59/24dsPIv+/HvRvm4nsuCbX3/bh3slz82yU99I3PjwAPKqH2vh/XPnZRe9+PayeL2vt+XDtZ1N7349rJova+H9dOFnH3/bh2soi778e1k0XcfT+unSzi7puda5+yiLvvxx9r/y7U3vePpp0sau/7ce9kufieXELtfT/unSwX35NLqL3vx72T5cDfcumh700uvkeZkH+vw6NMyL/vx7VPWdTe9+PayaL2vh/XTha19/24drKove/HtZNF7X0//tifjb6Qf98/mnbDqL3vx7WPXdTe9+PeyXLxPduE2vt+3DtZLr5nm1B73497J8vF92wTau/7ce1kEXffj2ufsoi778e1C0XcfT+uXSji7vtx7UIRd6/Ds02Iu+/Hn/uJMWrv+0fTTha19/24drKIu+/HtZNF3H0/7p0sB97DToi778e9k+XAe7YJLff9uHeyHHjPNqHlvh/XPlTRct+PaxeKlvt+XLtQtNz349qFouW+H9cuFC33/bh2oWi578e1C0XLfT/+3C9dEXffP5p2soi71+HZJsTd9+PeyXLgPduEuPt+3DtZDrxnmxB33497J8uB92wT4u778f8XxL/9+dt/AL0GJFrmjAEA"
+      }
+    }
+  ],
+  "View": {
+    "Dynamo": {
+      "ScaleFactor": 1.0,
+      "HasRunWithoutCrash": true,
+      "IsVisibleInDynamoLibrary": true,
+      "Version": "3.6.1.9895",
+      "RunType": "Manual",
+      "RunPeriod": "1000"
+    },
+    "Camera": {
+      "Name": "_Background Preview",
+      "EyeX": 977.390625,
+      "EyeY": 631.3009033203125,
+      "EyeZ": 619.07080078125,
+      "LookX": -1178.27490234375,
+      "LookY": 185.85870361328125,
+      "LookZ": -966.3333740234375,
+      "UpX": 0.25598546862602234,
+      "UpY": 0.943608283996582,
+      "UpZ": 0.20994023978710175
+    },
+    "ConnectorPins": [],
+    "NodeViews": [
+      {
+        "Id": "6d6deda905ed4a3d860ec84261959c1c",
+        "Name": "Code Block",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": -902.5338486854278,
+        "Y": 740.348861456278
+      },
+      {
+        "Id": "659fbdbdc3484ccd8578eda7cf36fdd7",
+        "Name": "Watch",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 1231.7036178755682,
+        "Y": 430.7418021175601
+      },
+      {
+        "Id": "157c163c6e1d46aa8ea3856e39f6607c",
+        "Name": "Python Script - Parsowanie GML",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 521.5628518244363,
+        "Y": 314.8753745874556
+      },
+      {
+        "Id": "dd45abe9ebee420a95c2a79ca14c3487",
+        "Name": "List.GetItemAtIndex",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 937.5605450966414,
+        "Y": 314.4453436763914
+      },
+      {
+        "Id": "68bf441973044c13b07b7f8edd01c436",
+        "Name": "Code Block",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 674.5325985944937,
+        "Y": 514.2861009101779
+      },
+      {
+        "Id": "e75666f772ef4f1ab9ae44c000117f82",
+        "Name": "List.GetItemAtIndex",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 989.0462961700739,
+        "Y": 856.6750240750563
+      },
+      {
+        "Id": "efa814a6603a449c8eded66b7b8adbf7",
+        "Name": "Watch",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 1330.021481869604,
+        "Y": 859.7637036401712
+      },
+      {
+        "Id": "8066c035ef7c44d6bb151bb767af5383",
+        "Name": "Code Block",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 2748.627221423414,
+        "Y": 645.6581084609446
+      },
+      {
+        "Id": "e98bcd0c18ad4b86988aa59690a2b991",
+        "Name": "Code Block",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 2173.9035982442388,
+        "Y": -207.7077663722671
+      },
+      {
+        "Id": "0d26965004394aa69f9d038ce995209e",
+        "Name": "Scale",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 3481.7913606744987,
+        "Y": 926.2567740927703
+      },
+      {
+        "Id": "cd52652fbd75414aaa0ace8b3c533739",
+        "Name": "Zasięg Od Działki [m]",
+        "IsSetAsInput": true,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 1650.9241428314003,
+        "Y": 912.7741831325129
+      },
+      {
+        "Id": "8431fecbc9f947309f800663c4f435c4",
+        "Name": "Code Block",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 3463.411082218471,
+        "Y": 758.257065254868
+      },
+      {
+        "Id": "d0beb63b7b6c487cbd4ce6ed105b09de",
+        "Name": "Poziom Parteru Budynku",
+        "IsSetAsInput": true,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 2129.379589433636,
+        "Y": 916.2137893212482
+      },
+      {
+        "Id": "45d342cf2e594436bf4b0153526fa7a1",
+        "Name": "Set Level Relative To Project",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 2123.2114833885244,
+        "Y": 427.3470199712947
+      },
+      {
+        "Id": "9c22589136644cf5aea9a305b3bec8cd",
+        "Name": "Wall.ByCurveAndHeight",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 8716.685927161854,
+        "Y": 150.77846872439034
+      },
+      {
+        "Id": "ed46d2c6665c4385a57dee6af559543b",
+        "Name": "Code Block",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 7864.506714636316,
+        "Y": 452.0137777824656
+      },
+      {
+        "Id": "dbe4cc3dfd6c421ababfeaf96f28030a",
+        "Name": "Levels",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 7825.3896084823145,
+        "Y": 657.9611605885436
+      },
+      {
+        "Id": "957bb8f9e9a4460eb2b7caaf6512f9ce",
+        "Name": "Wall Types",
+        "IsSetAsInput": true,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 7815.130935574637,
+        "Y": 809.280938633236
+      },
+      {
+        "Id": "720cd34531384c3983e5334acaf00761",
+        "Name": "PolyCurve.Curves",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 7848.399176010733,
+        "Y": 164.82565249949982
+      },
+      {
+        "Id": "f1ac1d6ac7b14fdfb22fff9799c0c40c",
+        "Name": "Floor.ByOutlineTypeAndLevel",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 8717.172988370003,
+        "Y": 832.9416293153308
+      },
+      {
+        "Id": "b8144d0e88b441c4b8381f4bc1de1cc0",
+        "Name": "Floor Types",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 7828.7844828973575,
+        "Y": 949.8875608833799
+      },
+      {
+        "Id": "3d97c507f52344d6acd7bf32b6c77ef3",
+        "Name": "Code Block",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 8702.588567974492,
+        "Y": 1154.2067294894023
+      },
+      {
+        "Id": "04827698e2f84beba1de2ca89d1fd311",
+        "Name": "Element.SetParameterByName",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 9130.599743219007,
+        "Y": 808.6368351745615
+      },
+      {
+        "Id": "d7f76d139b1b448bb011f1fff1da4118",
+        "Name": "List.TakeItems",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 2754.8276628010162,
+        "Y": 430.0901120333929
+      },
+      {
+        "Id": "630cb0b42f8a4378bb2148686eb698d3",
+        "Name": "Watch",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 3906.6896706496905,
+        "Y": -1504.131676264442
+      },
+      {
+        "Id": "06cad28877f24826ba1bae8aed0215f5",
+        "Name": "Python Script",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 1738.0529573152685,
+        "Y": 417.91932436832457
+      },
+      {
+        "Id": "8b3097b56464456cb2d916a04b644f5d",
+        "Name": "Point.ByCoordinates",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 5468.896690313845,
+        "Y": -1505.004633058118
+      },
+      {
+        "Id": "eb4186fdc9eb4115bbd58393916f93ee",
+        "Name": "Code Block",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 4259.855652519484,
+        "Y": -1338.7729832114767
+      },
+      {
+        "Id": "c7a5863ea3244ab5b93b4a5e941de403",
+        "Name": "Dictionary.ValueAtKey",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 4504.979935030188,
+        "Y": -1503.346709242869
+      },
+      {
+        "Id": "5b3dbba04145495e92eaeb306419bdf0",
+        "Name": "Code Block",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 5204.143094648487,
+        "Y": -1502.6834843866511
+      },
+      {
+        "Id": "37d25f6f66964167bcc4c76882ad1fbb",
+        "Name": "Watch",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 5796.590870650368,
+        "Y": -1510.0757078202573
+      },
+      {
+        "Id": "42883f38f3f645cf9c6a9ed078d13c80",
+        "Name": "Integer Slider",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 4390.0393268919015,
+        "Y": -1667.601050778879
+      },
+      {
+        "Id": "4fe786f8aeca4e83bcd1a9dba6cf9edb",
+        "Name": "List.GetItemAtIndex",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 4863.878115427509,
+        "Y": -1501.8679936596207
+      },
+      {
+        "Id": "3f93463480eb454db0503000c4a26b57",
+        "Name": "Watch",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 2597.1407935320517,
+        "Y": -520.3028262971461
+      },
+      {
+        "Id": "eebc4c0ed8b04ddea9d973b443923768",
+        "Name": "Code Block",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 7210.934305727352,
+        "Y": 458.7765813579364
+      },
+      {
+        "Id": "dc20ccbd97534e219b644601427bfad1",
+        "Name": "Dictionary.ValueAtKey",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 7442.921702694271,
+        "Y": 344.1365677781698
+      },
+      {
+        "Id": "03d4615bc5694d69a6d60c077e780385",
+        "Name": "List.LastItem",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 4254.384802637577,
+        "Y": -1504.4967172208446
+      },
+      {
+        "Id": "a0a684951f9045c29ff3032703b37387",
+        "Name": "Watch",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 3807.0169838762304,
+        "Y": 1002.8643130899775
+      },
+      {
+        "Id": "f34da1214ea54ddd91316b4167a703cf",
+        "Name": "Boolean",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 4633.071159066994,
+        "Y": 2061.387325628838
+      },
+      {
+        "Id": "30793a0b78ed442fbde38d77a78fb7f3",
+        "Name": "Dictionary.ValueAtKey",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 4571.063588593575,
+        "Y": 1542.6119647369546
+      },
+      {
+        "Id": "b04be53687ac4c219d7328b968b08f58",
+        "Name": "Point.ByCoordinates",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": false,
+        "X": 5266.195811440592,
+        "Y": 1659.9539945128206
+      },
+      {
+        "Id": "b79d17080e964d428c1a8593e66d0bfc",
+        "Name": "List.LastItem",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 4968.592060653594,
+        "Y": 1850.9169746320113
+      },
+      {
+        "Id": "a8bb080271de44d4b89d2e69c8f029f3",
+        "Name": "List.FirstItem",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 4972.710738019463,
+        "Y": 1391.953557630759
+      },
+      {
+        "Id": "5e3260445d2245a5b00f06a49c495321",
+        "Name": "Code Block",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 4324.236752418582,
+        "Y": 1681.0542027000868
+      },
+      {
+        "Id": "8aaad580cd10464c9cf1852dc259f0e6",
+        "Name": "List.Count",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 5492.576731982641,
+        "Y": 2064.232216446242
+      },
+      {
+        "Id": "0da1792ad2524bc893a7c0f65f15c60f",
+        "Name": "List.Chop",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 5614.83082429831,
+        "Y": 1567.0373611429081
+      },
+      {
+        "Id": "6a9c6ac58d9b4338bf1735e9931db72c",
+        "Name": "PolyCurve.ByPoints",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 6610.694462022035,
+        "Y": 1586.7528130848366
+      },
+      {
+        "Id": "a568bbe9f2ba46ff8a266d2c0ac37a05",
+        "Name": "Boolean",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 6327.305881706632,
+        "Y": 1839.2529787885846
+      },
+      {
+        "Id": "326b735b0b5a4462b0bfc030687229a0",
+        "Name": "Coordinates.ProjectRotation",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 3318.153259393827,
+        "Y": 583.0509026948511
+      },
+      {
+        "Id": "889f5fb9602744b3819cdda6282e6ab5",
+        "Name": "Watch",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 4289.76135019697,
+        "Y": -1088.9401860814057
+      },
+      {
+        "Id": "dd38d93406aa483bab166bdcff87ddda",
+        "Name": "Code Block",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 1799.187727085449,
+        "Y": -199.50547928534553
+      },
+      {
+        "Id": "fe83556e066843afadf1fd578284f012",
+        "Name": "Python Script",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 3816.5365689997843,
+        "Y": 433.3862130468561
+      },
+      {
+        "Id": "8ceee3ea34f249929a9f86cf493a361a",
+        "Name": "Dictionary.ValueAtKey",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 7430.5944270518,
+        "Y": 585.9402127013062
+      },
+      {
+        "Id": "4c39014388ef416a8e0bd979f1ceb8e0",
+        "Name": "Code Block",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 7198.607030084881,
+        "Y": 700.5802262810728
+      },
+      {
+        "Id": "611fad8ff7514918a153a20e6cc7b7c5",
+        "Name": "Code Block",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": -445.58137415812143,
+        "Y": 744.0629431193328
+      },
+      {
+        "Id": "ae49d68fe6f94a3db6284a754810af49",
+        "Name": "List.Count",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 2597.3881671365807,
+        "Y": 934.915910900028
+      },
+      {
+        "Id": "5b605b0f40ac4e7cb3fc5f75ac9700c4",
+        "Name": "Watch",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 2793.9731783981156,
+        "Y": 936.2436471635432
+      },
+      {
+        "Id": "68e16d0c6c744d57b327276978396431",
+        "Name": "Point.PruneDuplicates",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 6022.045087695146,
+        "Y": 1574.531799590114
+      },
+      {
+        "Id": "7d77fec9d2ce456a875021e199a49ae3",
+        "Name": "Number Slider",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 5862.807947981643,
+        "Y": 2066.867442341194
+      },
+      {
+        "Id": "efec9ab7e2b44adf9143625718483a48",
+        "Name": "Python Script",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": -501.23860152993086,
+        "Y": 199.33449687498126
+      },
+      {
+        "Id": "25e7447c3fee48f6b40e245745f5db9f",
+        "Name": "Bazowy folder z danymi",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": -965.358027389988,
+        "Y": 427.9938981725037
+      },
+      {
+        "Id": "57e82f9b20134c989b745fa3ab35f27b",
+        "Name": "Bufor",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": -942.5018509041294,
+        "Y": 282.4786218121053
+      },
+      {
+        "Id": "10c6315416d5470694398fce918fd7d0",
+        "Name": "List.GetItemAtIndex",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": -176.46325843120133,
+        "Y": 198.29304419125953
+      },
+      {
+        "Id": "72a3f11dabea41f6929fbaa4c9c40dc6",
+        "Name": "Code Block",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": -226.00191314808546,
+        "Y": 420.25236883098
+      },
+      {
+        "Id": "b1fe6a93d23f499a9ba2c9a744d0077c",
+        "Name": "Watch",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 320.8384059514574,
+        "Y": 826.8468030213069
+      },
+      {
+        "Id": "e02c6c7005f649799342f06cd0614142",
+        "Name": "Watch",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 317.1420011443364,
+        "Y": 664.1848645894413
+      },
+      {
+        "Id": "0c189a6366ed41dbb73c31648fd8bd14",
+        "Name": "List.FirstItem",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 120.86519065184177,
+        "Y": 200.74736222825453
+      },
+      {
+        "Id": "8e484b990de3474baee0ac8b03c62161",
+        "Name": "Układ PL-2000 [EPSG] (0 = auto)",
+        "IsSetAsInput": true,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 3481.7913606744987,
+        "Y": 1046.2567740927702
+      }
+    ],
+    "Annotations": [
+      {
+        "Id": "2cc4f113596c4779b8d08cce553a543f",
+        "Title": "Errors",
+        "DescriptionText": "Errors during conversion",
+        "IsExpanded": true,
+        "WidthAdjustment": 0.0,
+        "HeightAdjustment": 0.0,
+        "Nodes": [
+          "e75666f772ef4f1ab9ae44c000117f82",
+          "efa814a6603a449c8eded66b7b8adbf7"
+        ],
+        "HasNestedGroups": false,
+        "Left": 979.0462961700739,
+        "Top": 783.3416907417229,
+        "Width": 532.9751856995301,
+        "Height": 233.0,
+        "FontSize": 36.0,
+        "GroupStyleId": "00000000-0000-0000-0000-000000000000",
+        "InitialTop": 856.6750240750563,
+        "InitialHeight": 148.08867956511494,
+        "TextblockHeight": 63.333333333333336,
+        "Background": "#FFFFAA45"
+      },
+      {
+        "Id": "ea035c658af743de905e908a13ba0e47",
+        "Title": "Conversion",
+        "DescriptionText": "Conversion of one GML to list of buildings",
+        "IsExpanded": true,
+        "WidthAdjustment": 0.0,
+        "HeightAdjustment": 0.0,
+        "Nodes": [
+          "659fbdbdc3484ccd8578eda7cf36fdd7",
+          "157c163c6e1d46aa8ea3856e39f6607c",
+          "dd45abe9ebee420a95c2a79ca14c3487",
+          "68bf441973044c13b07b7f8edd01c436"
+        ],
+        "HasNestedGroups": false,
+        "Left": 511.5628518244363,
+        "Top": 241.11201034305807,
+        "Width": 1007.4740993844651,
+        "Height": 481.29645844116874,
+        "FontSize": 36.0,
+        "GroupStyleId": "00000000-0000-0000-0000-000000000000",
+        "InitialTop": 314.4453436763914,
+        "InitialHeight": 344.84075723378646,
+        "TextblockHeight": 63.333333333333336,
+        "Background": "#FFA4E1FF"
+      },
+      {
+        "Id": "9b8d89682dc44482a23d92b08b8d045e",
+        "Title": "Set Level Relative To Project 0",
+        "DescriptionText": "Description <Double click here to edit group description>",
+        "IsExpanded": true,
+        "WidthAdjustment": 0.0,
+        "HeightAdjustment": 0.0,
+        "Nodes": [
+          "d0beb63b7b6c487cbd4ce6ed105b09de",
+          "45d342cf2e594436bf4b0153526fa7a1"
+        ],
+        "HasNestedGroups": false,
+        "Left": 2113.2114833885244,
+        "Top": 302.0136866379613,
+        "Width": 304.6666666666665,
+        "Height": 745.8667693499536,
+        "FontSize": 36.0,
+        "GroupStyleId": "00000000-0000-0000-0000-000000000000",
+        "InitialTop": 427.3470199712947,
+        "InitialHeight": 633.8667693499535,
+        "TextblockHeight": 115.33333333333334,
+        "Background": "#FFA4E1FF"
+      },
+      {
+        "Id": "022deca39e1945478445671b52d54407",
+        "Title": "Konwersja punktów na ściany i strop",
+        "DescriptionText": "Description <Double click here to edit group description>",
+        "IsExpanded": true,
+        "WidthAdjustment": 0.0,
+        "HeightAdjustment": 0.0,
+        "Nodes": [
+          "9c22589136644cf5aea9a305b3bec8cd",
+          "ed46d2c6665c4385a57dee6af559543b",
+          "dbe4cc3dfd6c421ababfeaf96f28030a",
+          "957bb8f9e9a4460eb2b7caaf6512f9ce",
+          "720cd34531384c3983e5334acaf00761",
+          "f1ac1d6ac7b14fdfb22fff9799c0c40c",
+          "b8144d0e88b441c4b8381f4bc1de1cc0",
+          "3d97c507f52344d6acd7bf32b6c77ef3",
+          "04827698e2f84beba1de2ca89d1fd311"
+        ],
+        "HasNestedGroups": false,
+        "Left": 7805.130935574637,
+        "Top": 77.445135391057,
+        "Width": 1638.8021409777039,
+        "Height": 1219.0949274316786,
+        "FontSize": 36.0,
+        "GroupStyleId": "00000000-0000-0000-0000-000000000000",
+        "InitialTop": 150.77846872439034,
+        "InitialHeight": 1148.428260765012,
+        "TextblockHeight": 63.333333333333336,
+        "Background": "#FFC1D676"
+      },
+      {
+        "Id": "9b52d77b39ae48338ac5b5274ac11fae",
+        "Title": "Range Selection",
+        "DescriptionText": "Description <Double click here to edit group description>",
+        "IsExpanded": true,
+        "WidthAdjustment": 0.0,
+        "HeightAdjustment": 0.0,
+        "Nodes": [
+          "cd52652fbd75414aaa0ace8b3c533739",
+          "06cad28877f24826ba1bae8aed0215f5"
+        ],
+        "HasNestedGroups": false,
+        "Left": 1640.9241428314003,
+        "Top": 344.58599103499125,
+        "Width": 368.0,
+        "Height": 699.8548587641884,
+        "FontSize": 36.0,
+        "GroupStyleId": "00000000-0000-0000-0000-000000000000",
+        "InitialTop": 417.91932436832457,
+        "InitialHeight": 639.8548587641883,
+        "TextblockHeight": 63.333333333333336,
+        "Background": "#FF71C6A8"
+      },
+      {
+        "Id": "1fe46e60a4e74c0786373703d0f43035",
+        "Title": "Budowanie krzywych",
+        "DescriptionText": "Description <Double click here to edit group description>",
+        "IsExpanded": true,
+        "WidthAdjustment": 0.0,
+        "HeightAdjustment": 0.0,
+        "Nodes": [
+          "f34da1214ea54ddd91316b4167a703cf",
+          "30793a0b78ed442fbde38d77a78fb7f3",
+          "b04be53687ac4c219d7328b968b08f58",
+          "b79d17080e964d428c1a8593e66d0bfc",
+          "a8bb080271de44d4b89d2e69c8f029f3",
+          "5e3260445d2245a5b00f06a49c495321",
+          "8aaad580cd10464c9cf1852dc259f0e6",
+          "0da1792ad2524bc893a7c0f65f15c60f",
+          "6a9c6ac58d9b4338bf1735e9931db72c",
+          "a568bbe9f2ba46ff8a266d2c0ac37a05",
+          "68e16d0c6c744d57b327276978396431",
+          "7d77fec9d2ce456a875021e199a49ae3"
+        ],
+        "HasNestedGroups": false,
+        "Left": 4314.236752418582,
+        "Top": 1318.6202242974257,
+        "Width": 2602.4577096034527,
+        "Height": 879.9138847104348,
+        "FontSize": 36.0,
+        "GroupStyleId": "00000000-0000-0000-0000-000000000000",
+        "InitialTop": 1391.953557630759,
+        "InitialHeight": 819.913884710435,
+        "TextblockHeight": 63.333333333333336,
+        "Background": "#FFA4E1FF"
+      },
+      {
+        "Id": "97c7ffcf9d024a1eace2a93dada22ddb",
+        "Title": "Konwersja EPSG2180 -> PL-2000 -> Revit",
+        "DescriptionText": "Układ docelowy PL-2000: 2176/2177/2178/2179 lub 0 = automatycznie wg położenia działki",
+        "IsExpanded": true,
+        "WidthAdjustment": 0.0,
+        "HeightAdjustment": 0.0,
+        "Nodes": [
+          "0d26965004394aa69f9d038ce995209e",
+          "8431fecbc9f947309f800663c4f435c4",
+          "a0a684951f9045c29ff3032703b37387",
+          "326b735b0b5a4462b0bfc030687229a0",
+          "fe83556e066843afadf1fd578284f012",
+          "8e484b990de3474baee0ac8b03c62161"
+        ],
+        "HasNestedGroups": false,
+        "Left": 3308.153259393827,
+        "Top": 360.05287971352277,
+        "Width": 693.049976272624,
+        "Height": 817.8705610459142,
+        "FontSize": 36.0,
+        "GroupStyleId": "00000000-0000-0000-0000-000000000000",
+        "InitialTop": 433.3862130468561,
+        "InitialHeight": 757.8705610459142,
+        "TextblockHeight": 63.333333333333336,
+        "Background": "#FFBB87C6"
+      },
+      {
+        "Id": "3dab5443c7f64847be88b323b6333e1b",
+        "Title": "Filter for clarity",
+        "DescriptionText": "Teoretycznie moglibysmy wziac wszystkie elementy, ale na potrzeby testu czy dziala lepiej ograniczac ich liczbe",
+        "IsExpanded": true,
+        "WidthAdjustment": 0.0,
+        "HeightAdjustment": 0.0,
+        "Nodes": [
+          "8066c035ef7c44d6bb151bb767af5383",
+          "d7f76d139b1b448bb011f1fff1da4118"
+        ],
+        "HasNestedGroups": false,
+        "Left": 2738.627221423414,
+        "Top": 276.0901120333929,
+        "Width": 220.86710804426866,
+        "Height": 511.90132976088506,
+        "FontSize": 36.0,
+        "GroupStyleId": "00000000-0000-0000-0000-000000000000",
+        "InitialTop": 430.0901120333929,
+        "InitialHeight": 360.5679964275517,
+        "TextblockHeight": 144.0,
+        "Background": "#FFC1D676"
+      },
+      {
+        "Id": "9ce1ba34627f4277a89a8a284d593417",
+        "Title": "Debugging",
+        "DescriptionText": "Description <Double click here to edit group description>",
+        "IsExpanded": true,
+        "WidthAdjustment": 0.0,
+        "HeightAdjustment": 0.0,
+        "Nodes": [
+          "630cb0b42f8a4378bb2148686eb698d3",
+          "8b3097b56464456cb2d916a04b644f5d",
+          "eb4186fdc9eb4115bbd58393916f93ee",
+          "c7a5863ea3244ab5b93b4a5e941de403",
+          "5b3dbba04145495e92eaeb306419bdf0",
+          "37d25f6f66964167bcc4c76882ad1fbb",
+          "42883f38f3f645cf9c6a9ed078d13c80",
+          "4fe786f8aeca4e83bcd1a9dba6cf9edb",
+          "03d4615bc5694d69a6d60c077e780385",
+          "889f5fb9602744b3819cdda6282e6ab5"
+        ],
+        "HasNestedGroups": false,
+        "Left": 3896.6896706496905,
+        "Top": -1740.9343841122122,
+        "Width": 2321.9012000006774,
+        "Height": 943.6608646974732,
+        "FontSize": 36.0,
+        "GroupStyleId": "00000000-0000-0000-0000-000000000000",
+        "InitialTop": -1667.601050778879,
+        "InitialHeight": 723.6608646974732,
+        "TextblockHeight": 63.333333333333336,
+        "Background": "#FFFF7BAC"
+      },
+      {
+        "Id": "6a79a0068a6d43399cffd4d62e7df9f3",
+        "Title": "Odnalezienie pliku gml na podstawie koordynatów",
+        "DescriptionText": "Description <Double click here to edit group description>",
+        "IsExpanded": true,
+        "WidthAdjustment": 0.0,
+        "HeightAdjustment": 0.0,
+        "Nodes": [
+          "efec9ab7e2b44adf9143625718483a48",
+          "25e7447c3fee48f6b40e245745f5db9f",
+          "57e82f9b20134c989b745fa3ab35f27b",
+          "10c6315416d5470694398fce918fd7d0",
+          "72a3f11dabea41f6929fbaa4c9c40dc6",
+          "0c189a6366ed41dbb73c31648fd8bd14"
+        ],
+        "HasNestedGroups": false,
+        "Left": -975.358027389988,
+        "Top": 124.95971085792618,
+        "Width": 1282.2232180418298,
+        "Height": 434.7008539812441,
+        "FontSize": 36.0,
+        "GroupStyleId": "00000000-0000-0000-0000-000000000000",
+        "InitialTop": 198.29304419125953,
+        "InitialHeight": 374.70085398124417,
+        "TextblockHeight": 63.333333333333336,
+        "Background": "#FFC1D676"
+      }
+    ],
+    "X": -404.79203655624116,
+    "Y": 161.57174748086666,
+    "Zoom": 0.17158931748751255
+  }
+}
